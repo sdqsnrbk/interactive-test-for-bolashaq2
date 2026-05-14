@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Болашак — Тренажёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161923;
+  --card: #1e2330;
+  --border: #2a3048;
+  --accent: #4f7cff;
+  --accent2: #00d4aa;
+  --gold: #f5c842;
+  --text: #e8ecf4;
+  --muted: #7b8aaa;
+  --correct: #22c55e;
+  --wrong: #ef4444;
+  --radius: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Golos Text', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* ——— SCREENS ——— */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ——— HOME ——— */
+#home {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+}
+#home.active { display: flex; }
+.bg-glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(79,124,255,0.12) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,212,170,0.08) 0%, transparent 70%);
+}
+.home-inner { position: relative; z-index: 1; text-align: center; max-width: 700px; width: 100%; }
+.badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 6px 18px;
+  border-radius: 50px;
+  margin-bottom: 28px;
+  text-transform: uppercase;
+}
+h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(32px, 6vw, 60px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 16px;
+}
+.subtitle { color: var(--muted); font-size: 17px; margin-bottom: 50px; line-height: 1.6; }
+.home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
+@media(max-width:560px){ .home-cards { grid-template-columns: 1fr; } }
+.home-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  cursor: pointer;
+  transition: all .25s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.home-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.home-card.green::before { background: linear-gradient(135deg, var(--accent2) 0%, transparent 60%); }
+.home-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 20px 50px rgba(79,124,255,0.2); }
+.home-card.green:hover { border-color: var(--accent2); box-shadow: 0 20px 50px rgba(0,212,170,0.2); }
+.home-card:hover::before { opacity: 0.07; }
+.card-icon { font-size: 36px; margin-bottom: 14px; }
+.card-title { font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.card-desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.card-arrow { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--muted); }
+
+/* ——— SELECTOR ——— */
+#selector { padding: 40px 20px; max-width: 900px; margin: 0 auto; }
+.back-btn {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px;
+  margin-bottom: 32px; display: inline-flex; align-items: center; gap: 6px;
+  transition: all .2s; font-family: 'Golos Text', sans-serif;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--text); }
+.section-title { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.section-sub { color: var(--muted); margin-bottom: 32px; }
+.variants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.variant-btn {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); padding: 18px 14px; border-radius: var(--radius);
+  cursor: pointer; text-align: center; transition: all .2s;
+  font-family: 'Golos Text', sans-serif; font-size: 14px; font-weight: 600;
+}
+.variant-btn:hover { border-color: var(--accent); background: rgba(79,124,255,0.08); transform: translateY(-2px); }
+
+/* ——— QUIZ ——— */
+#quiz { padding: 0; max-width: 1200px; margin: 0 auto; }
+.quiz-header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 16px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 100;
+}
+.quiz-title { font-family: 'Unbounded', sans-serif; font-size: 15px; font-weight: 700; flex: 1; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; flex: 2; min-width: 100px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .4s; }
+.score-badge { background: var(--card); border: 1px solid var(--border); padding: 5px 14px; border-radius: 50px; font-size: 13px; color: var(--muted); }
+
+.quiz-body { padding: 28px; }
+
+/* data panel */
+.data-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+}
+.data-panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 18px; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th { background: var(--surface); padding: 10px 14px; text-align: left; color: var(--muted); font-size: 13px; border: 1px solid var(--border); }
+.data-table td { padding: 10px 14px; border: 1px solid var(--border); line-height: 1.4; }
+.data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.data-table td:last-child, .data-table th:last-child { text-align: right; font-weight: 600; color: var(--accent); }
+.data-table td:nth-child(2), .data-table th:nth-child(2) { text-align: right; font-weight: 600; color: #7dd3fc; }
+
+/* Q BLOCK */
+.q-block { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; }
+.q-num { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.q-text { font-size: 16px; line-height: 1.6; margin-bottom: 20px; font-weight: 500; }
+
+/* VERBAL LAYOUT */
+.verbal-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width:700px){ .verbal-layout { grid-template-columns: 1fr; } }
+.verbal-text-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; position: sticky; top: 80px; height: fit-content;
+}
+.verbal-text-panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; }
+.verbal-passage { font-size: 15px; line-height: 1.8; color: var(--text); }
+.verbal-questions { display: flex; flex-direction: column; gap: 16px; }
+
+/* OPTIONS */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 13px 18px; border-radius: 10px;
+  cursor: pointer; text-align: left; font-size: 15px;
+  transition: all .18s; font-family: 'Golos Text', sans-serif;
+  display: flex; align-items: center; gap: 12px;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,124,255,0.07); }
+.option-btn .opt-mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.option-btn.correct { border-color: var(--correct); background: rgba(34,197,94,0.1); }
+.option-btn.correct .opt-mark { border-color: var(--correct); background: var(--correct); }
+.option-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.1); }
+.option-btn.wrong .opt-mark { border-color: var(--wrong); background: var(--wrong); }
+.option-btn:disabled { cursor: default; }
+
+/* TRUE/FALSE/UNKNOWN buttons */
+.tfu-options { display: flex; gap: 10px; flex-wrap: wrap; }
+.tfu-btn {
+  flex: 1; min-width: 90px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 10px; border-radius: 10px;
+  cursor: pointer; text-align: center; font-size: 14px; font-weight: 600;
+  transition: all .18s; font-family: 'Golos Text', sans-serif;
+}
+.tfu-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,124,255,0.07); }
+.tfu-btn.correct { border-color: var(--correct); background: rgba(34,197,94,0.12); color: var(--correct); }
+.tfu-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.12); color: var(--wrong); }
+.tfu-btn:disabled { cursor: default; }
+
+/* EXPLANATION */
+.explanation {
+  margin-top: 14px; padding: 16px 18px;
+  background: rgba(79,124,255,0.07); border: 1px solid rgba(79,124,255,0.25);
+  border-radius: 10px; font-size: 14px; line-height: 1.7; color: var(--muted);
+  display: none;
+}
+.explanation.show { display: block; }
+.explanation strong { color: var(--text); }
+
+/* RESULTS */
+.results-panel {
+  max-width: 600px; margin: 60px auto; text-align: center; padding: 20px;
+}
+.results-ring { width: 160px; height: 160px; margin: 0 auto 32px; }
+.results-ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 12; }
+.ring-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+.results-score { font-family: 'Unbounded', sans-serif; font-size: 42px; font-weight: 900; margin-bottom: 8px; }
+.results-label { color: var(--muted); margin-bottom: 32px; font-size: 16px; }
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 36px; }
+.res-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.res-card .val { font-family: 'Unbounded', sans-serif; font-size: 28px; font-weight: 700; }
+.res-card .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.val.green { color: var(--correct); }
+.val.red { color: var(--wrong); }
+.restart-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; padding: 14px 36px;
+  border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600;
+  font-family: 'Golos Text', sans-serif; margin: 8px;
+  transition: opacity .2s;
+}
+.restart-btn:hover { opacity: 0.85; }
+.restart-btn.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+
+/* SVG CHARTS */
+.chart-wrap { overflow-x: auto; }
+svg text { font-family: 'Golos Text', sans-serif; }
+
+/* NAV DOTS */
+.q-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 20px 28px 0; }
+.q-dot {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer; transition: all .15s; color: var(--muted);
+}
+.q-dot.answered { background: rgba(79,124,255,0.15); border-color: var(--accent); color: var(--accent); }
+.q-dot.correct { background: rgba(34,197,94,0.15); border-color: var(--correct); color: var(--correct); }
+.q-dot.wrong { background: rgba(239,68,68,0.15); border-color: var(--wrong); color: var(--wrong); }
+
+/* PIE */
+.pie-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.pie-legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pie-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+/* STACKED BAR */
+.stacked-bar-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.stacked-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.stacked-bar-year { font-size: 13px; width: 140px; flex-shrink: 0; color: var(--muted); }
+.stacked-bar { flex: 1; height: 36px; display: flex; border-radius: 6px; overflow: hidden; }
+.sb-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; transition: opacity .2s; cursor: default; }
+.sb-seg:hover { opacity: 0.85; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media(max-width:600px){
+  .quiz-header { padding: 12px 16px; }
+  .quiz-body { padding: 16px; }
+  .q-nav { margin: 12px 16px 0; }
+  .stacked-bar-year { width: 100px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-inner">
+    <div class="badge">Стипендия 🏆</div>
+    <h1>Тренажёр<br>Болашак</h1>
+    <p class="subtitle">Подготовься к первому туру конкурсного отбора.<br>Числовые и вербальные тесты с объяснениями.</p>
+    <div class="home-cards">
+      <div class="home-card" onclick="showSelector('numeric')">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Числовой тест</div>
+        <div class="card-desc">Таблицы, гистограммы, круговые диаграммы. 10 вариантов.</div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="home-card green" onclick="showSelector('verbal')">
+        <div class="card-icon">📖</div>
+        <div class="card-title">Вербальный тест</div>
+        <div class="card-desc">Тексты и утверждения: Верно / Ложно / Неизвестно. 3 варианта.</div>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:13px;">После каждого ответа — детальное объяснение решения</p>
+  </div>
+</div>
+
+<!-- SELECTOR -->
+<div id="selector" class="screen">
+  <button class="back-btn" onclick="goHome()">← Главная</button>
+  <div class="section-title" id="sel-title">Выбери вариант</div>
+  <div class="section-sub" id="sel-sub"></div>
+  <div class="variants-grid" id="variants-grid"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <button class="back-btn" style="margin:0" onclick="goSelector()">← Назад</button>
+    <div class="quiz-title" id="quiz-title"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="score-badge" id="score-badge">0 / 0</div>
+  </div>
+  <div class="q-nav" id="q-nav"></div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="results-panel">
+    <svg class="results-ring" viewBox="0 0 160 160">
+      <circle class="ring-bg" cx="80" cy="80" r="68"/>
+      <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="68" stroke="url(#rg)"/>
+      <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#4f7cff"/>
+        <stop offset="100%" stop-color="#00d4aa"/>
+      </linearGradient></defs>
+    </svg>
+    <div class="results-score" id="res-score"></div>
+    <div class="results-label" id="res-label"></div>
+    <div class="results-grid">
+      <div class="res-card"><div class="val green" id="res-correct">0</div><div class="lbl">Правильно</div></div>
+      <div class="res-card"><div class="val red" id="res-wrong">0</div><div class="lbl">Неправильно</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">Повторить</button>
+    <button class="restart-btn secondary" onclick="goHome()">На главную</button>
+  </div>
+</div>
+
+<script>
+// ======================== DATA ========================
+const NUMERIC_VARIANTS = [
+
+// VARIANT 0 — from official sample PDF (числовой тест)
+{
+  title: "Числовой тест — Официальный образец",
+  blocks: [
+    {
+      type: "table",
+      title: "Таблица: Результат соцопроса среди молодёжи 19 лет — «Почему Вы не учитесь?», %",
+      headers: ["Причина", "Мужчины", "Женщины"],
+      rows: [
+        ["Имеющийся уровень образования достаточен", "46,2", "43,7"],
+        ["Высокая стоимость обучения", "4,9", "5,5"],
+        ["Вынужден работать", "16,3", "10,9"],
+        ["Не смог поступить в учебное заведение", "0,5", "0,6"],
+        ["Был отчислен", "0,6", "0,3"],
+        ["Другое", "31,5", "39,0"],
+      ],
+      questions: [
+        {
+          text: "Утверждение: «Мужчин, отчисленных из учебного заведения, было больше, чем отчисленных женщин»",
+          type: "tfu", answer: 2,
+          explanation: "Ответ — Невозможно ответить. В таблице даны только проценты (мужчины 0,6%, женщины 0,3%), но не известен общий объём выборки по каждой группе. Невозможно сравнить абсолютные числа."
+        },
+        {
+          text: "Сколько мужчин не учатся из-за высокой цены обучения, если непоступивших мужчин 1500 человек?",
+          type: "radio",
+          options: ["7 350 человек", "10 200 человек", "14 700 человек", "16 500 человек"],
+          answer: 2,
+          explanation: "Непоступившие — 0,5%. Если 0,5% = 1500, то всего мужчин = 1500 / 0,005 = 300 000. Высокая стоимость — 4,9%. 300 000 × 0,049 = 14 700 человек."
+        },
+        {
+          text: "Во сколько раз число женщин, вынужденных работать, превышает число тех, кто не смог поступить?",
+          type: "radio",
+          options: ["в 10 раз", "в 11 раз", "в 15 раз", "в 18 раз"],
+          answer: 3,
+          explanation: "10,9 ÷ 0,6 = 18,17 ≈ 18 раз."
+        },
+        {
+          text: "Сколько женщин имеют «достаточный уровень» образования, если общее число опрошенных женщин 10 000 человек?",
+          type: "radio",
+          options: ["458 человек", "4 370 человек", "7 480 человек", "8 740 человек"],
+          answer: 1,
+          explanation: "43,7% от 10 000 = 10 000 × 0,437 = 4 370 человек."
+        },
+      ]
+    },
+    {
+      type: "stacked-bar",
+      title: "Диаграмма 1: Продажи ТОО «Флагман»",
+      years: ["2021г.\n(320 млн тг)", "2022г.\n(1370 млн тг)", "2023г.\n(3400 млн тг)"],
+      totals: [320, 1370, 3400],
+      segments: [
+        { label: "Розничные магазины", color: "#4f7cff", percents: [15, 17, 9] },
+        { label: "Интернет-магазин", color: "#f97316", percents: [32, 43, 52] },
+        { label: "Оптовые продажи", color: "#94a3b8", percents: [40, 30, 29] },
+        { label: "Корпоративные продажи", color: "#f5c842", percents: [13, 10, 10] },
+      ],
+      questions: [
+        {
+          text: "Какой оборот продаж был у интернет-магазинов в совокупности за период 2021–2023 гг.?",
+          type: "radio",
+          options: ["100,2 млн тенге", "1 760,8 млн тенге", "2 459,5 млн тенге", "Нет правильного ответа"],
+          answer: 2,
+          explanation: "2021: 320×0,32=102,4 | 2022: 1370×0,43=589,1 | 2023: 3400×0,52=1768 | Итого: 102,4+589,1+1768=2459,5 млн тенге."
+        },
+        {
+          text: "Какую разницу составили обороты продаж розничных магазинов и корпоративных продаж в 2021 г.?",
+          type: "radio",
+          options: ["6,4 млн тенге", "10,6 млн тенге", "30,2 млн тенге", "90,6 млн тенге"],
+          answer: 0,
+          explanation: "Розничные 2021: 320×0,15=48 млн. Корпоративные 2021: 320×0,13=41,6 млн. Разница: 48−41,6=6,4 млн тенге."
+        },
+        {
+          text: "Как изменился оборот оптовых продаж (в процентах) в 2022 г. по сравнению с предыдущим годом?",
+          type: "radio",
+          options: ["Снизился на 10%", "Увеличился на 240%", "Увеличился на 221%", "Невозможно ответить"],
+          answer: 2,
+          explanation: "2021 оптовые: 320×0,40=128 млн. 2022 оптовые: 1370×0,30=411 млн. Изменение: (411−128)/128×100=221,1% ≈ увеличился на 221%."
+        },
+        {
+          text: "Какой был совокупный оборот оптовых и корпоративных продаж в 2022 г.?",
+          type: "radio",
+          options: ["170,0 млн тенге", "548,0 млн тенге", "750,4 млн тенге", "1 320,6 млн тенге"],
+          answer: 1,
+          explanation: "Оптовые 2022: 1370×0,30=411 млн. Корпоративные 2022: 1370×0,10=137 млн. Сумма: 411+137=548 млн тенге."
+        },
+      ]
+    },
+    {
+      type: "pie",
+      title: "Диаграмма 2: Легковые автомобили по виду топлива, 2021 г.",
+      slices: [
+        { label: "Бензин", color: "#4f7cff", pct: 84 },
+        { label: "Дизель", color: "#f97316", pct: 12 },
+        { label: "Газ", color: "#94a3b8", pct: 4 },
+      ],
+      questions: [
+        {
+          text: "Сколько автомобилей работало на дизеле и газе, если общее число зарегистрированных автомобилей в 2021 г. составило 975 тыс.?",
+          type: "radio",
+          options: ["117 000", "143 000", "156 000", "81 000", "176 000"],
+          answer: 2,
+          explanation: "Дизель + Газ = 12% + 4% = 16%. 975 000 × 0,16 = 156 000 автомобилей."
+        },
+        {
+          text: "Каково соотношение количества автомобилей на бензине, дизеле и газе в 2021 г.?",
+          type: "radio",
+          options: ["1 к 5 к 10", "1 к 7 к 21", "3 к 7 к 10", "21 к 7 к 1", "21 к 3 к 1"],
+          answer: 4,
+          explanation: "Бензин:Дизель:Газ = 84:12:4. Делим на 4 → 21:3:1."
+        },
+      ]
+    }
+  ]
+},
+
+// VARIANT 1 — migration table + ТехноГрупп + energy
+{
+  title: "Числовой тест — Вариант 1: Социальные показатели",
+  blocks: [
+    {
+      type: "table",
+      title: "Таблица: Причины внешней миграции населения, %",
+      headers: ["Причина", "Мужчины", "Женщины"],
+      rows: [
+        ["Трудоустройство", "52,4", "38,2"],
+        ["Получение образования", "15,6", "18,4"],
+        ["Семейные обстоятельства", "12,0", "28,5"],
+        ["Политическая нестабильность", "4,5", "4,8"],
+        ["Качество жизни / Экология", "10,5", "8,6"],
+        ["Другое", "5,0", "1,5"],
+      ],
+      questions: [
+        {
+          text: "Утверждение: «Женщин, уехавших по семейным обстоятельствам, больше, чем мужчин, уехавших ради трудоустройства»",
+          type: "tfu", answer: 2,
+          explanation: "Невозможно ответить. Мы знаем только проценты (женщины 28,5% и мужчины 52,4%), но не знаем общий объём выборки по каждой группе. Без абсолютных чисел сравнение невозможно."
+        },
+        {
+          text: "Сколько мужчин уехало ради образования, если из-за политической нестабильности уехало 900 мужчин?",
+          type: "radio",
+          options: ["1 840 человек", "3 120 человек", "4 500 человек", "6 240 человек"],
+          answer: 1,
+          explanation: "Политическая нестабильность = 4,5%. Если 4,5% = 900, то всего мужчин = 900 / 0,045 = 20 000. Образование = 15,6%. 20 000 × 0,156 = 3 120 человек."
+        },
+        {
+          text: "Во сколько раз число женщин, сменивших страну из-за семейных обстоятельств, превышает число женщин, уехавших по «другим причинам»?",
+          type: "radio",
+          options: ["в 12 раз", "в 15 раз", "в 19 раз", "в 21 раз"],
+          answer: 2,
+          explanation: "28,5 ÷ 1,5 = 19 раз."
+        },
+        {
+          text: "Сколько женщин уехало по причине «Трудоустройство», если общая выборка женщин составила 12 000 человек?",
+          type: "radio",
+          options: ["3 820 человек", "4 584 человека", "5 120 человек", "6 000 человек"],
+          answer: 1,
+          explanation: "38,2% от 12 000 = 12 000 × 0,382 = 4 584 человека."
+        },
+      ]
+    },
+    {
+      type: "stacked-bar",
+      title: "Гистограмма: Оборот ТОО «ТехноГрупп» (млн тенге)",
+      years: ["2022\n(500 млн)", "2023\n(800 млн)", "2024\n(1200 млн)"],
+      totals: [500, 800, 1200],
+      segments: [
+        { label: "Госзакупки", color: "#4f7cff", percents: [45, 40, 35] },
+        { label: "Розничные сети", color: "#f97316", percents: [25, 30, 40] },
+        { label: "Дистрибьюторы", color: "#94a3b8", percents: [20, 20, 15] },
+        { label: "Сервис", color: "#f5c842", percents: [10, 10, 10] },
+      ],
+      questions: [
+        {
+          text: "Какой совокупный оборот принёс канал «Дистрибьюторы» за 2022–2024 гг.?",
+          type: "radio",
+          options: ["350 млн", "440 млн", "500 млн", "620 млн"],
+          answer: 1,
+          explanation: "2022: 500×0,20=100 | 2023: 800×0,20=160 | 2024: 1200×0,15=180. Итого: 100+160+180=440 млн."
+        },
+        {
+          text: "Какова разница между «Госзакупками» и «Розничными сетями» в 2023 году?",
+          type: "radio",
+          options: ["40 млн", "80 млн", "120 млн", "160 млн"],
+          answer: 1,
+          explanation: "Госзакупки 2023: 800×0,40=320 млн. Розничные 2023: 800×0,30=240 млн. Разница: 320−240=80 млн."
+        },
+        {
+          text: "На сколько процентов увеличился оборот «Розничных сетей» в 2024 году по сравнению с 2022 годом?",
+          type: "radio",
+          options: ["на 180%", "на 284%", "на 320%", "на 400%"],
+          answer: 1,
+          explanation: "2022: 500×0,25=125 млн. 2024: 1200×0,40=480 млн. Изменение: (480−125)/125×100=284%."
+        },
+        {
+          text: "Какова сумма каналов «Дистрибьюторы» и «Сервис» в 2024 году?",
+          type: "radio",
+          options: ["240 млн", "300 млн", "360 млн", "420 млн"],
+          answer: 1,
+          explanation: "Дистрибьюторы 2024: 1200×0,15=180 млн. Сервис 2024: 1200×0,10=120 млн. Сумма: 180+120=300 млн."
+        },
+      ]
+    },
+    {
+      type: "pie",
+      title: "Круговая диаграмма: Источники энергии региона, 2023",
+      slices: [
+        { label: "Уголь", color: "#4f7cff", pct: 60 },
+        { label: "Газ", color: "#f97316", pct: 25 },
+        { label: "ВИЭ (Солнце/Ветер)", color: "#22c55e", pct: 12 },
+        { label: "Атомная энергия", color: "#f5c842", pct: 3 },
+      ],
+      questions: [
+        {
+          text: "Сколько ГВтч вырабатывают Газ и ВИЭ вместе, если общая генерация региона составляет 45 000 ГВтч?",
+          type: "radio",
+          options: ["12 450", "16 650", "18 200", "21 000"],
+          answer: 1,
+          explanation: "Газ + ВИЭ = 25% + 12% = 37%. 45 000 × 0,37 = 16 650 ГВтч."
+        },
+        {
+          text: "Каково соотношение долей: Уголь : Газ : ВИЭ : Атом?",
+          type: "radio",
+          options: ["12:5:3:1", "20:8,33:4:1 (или 60:25:12:3)", "15:4:2:1", "30:10:5:2"],
+          answer: 1,
+          explanation: "60:25:12:3. Делим на 3 → 20:8,33:4:1. Или оставляем 60:25:12:3."
+        },
+      ]
+    }
+  ]
+},
+
+// VARIANT 2 — education & market
+{
+  title: "Числовой тест — Вариант 2: Образование и рынок труда",
+  blocks: [
+    {
+      type: "table",
+      title: "Таблица: Факторы выбора будущей профессии студентами, %",
+      headers: ["Фактор", "Мужчины", "Женщины"],
+      rows: [
+        ["Высокая зарплата", "48,6", "32,4"],
+        ["Интерес к предмету", "22,1", "40,5"],
+        ["Престиж диплома", "14,3", "10,8"],
+        ["Рекомендация родителей", "9,5", "12,3"],
+        ["Другое", "5,5", "4,0"],
+      ],
+      questions: [
+        {
+          text: "Утверждение: «Мужчин, выбирающих профессию по совету родителей, меньше, чем женщин»",
+          type: "tfu", answer: 2,
+          explanation: "Невозможно ответить. Мужчины 9,5%, женщины 12,3% — но без данных об общем числе мужчин и женщин сравнивать в абсолютных цифрах нельзя."
+        },
+        {
+          text: "Сколько мужчин ценят престиж, если высокая зарплата важна для 2430 опрошенных мужчин?",
+          type: "radio",
+          options: ["715 человек", "820 человек", "940 человек", "1050 человек"],
+          answer: 0,
+          explanation: "Высокая зарплата = 48,6%. 2430 / 0,486 = 5000 (всего мужчин). Престиж = 14,3%. 5000 × 0,143 = 715 человек."
+        },
+        {
+          text: "Во сколько раз число женщин, выбравших «Интерес», превышает число тех, кто выбрал «Рекомендацию родителей»?",
+          type: "radio",
+          options: ["в 2,5 раза", "в 3,3 раза", "в 4,1 раза", "в 5,0 раз"],
+          answer: 1,
+          explanation: "40,5 ÷ 12,3 = 3,29 ≈ 3,3 раза."
+        },
+        {
+          text: "Сколько женщин ориентируются на «Престиж», если всего опрошено 8 000 женщин?",
+          type: "radio",
+          options: ["432 человека", "864 человека", "1200 человек", "1540 человек"],
+          answer: 1,
+          explanation: "10,8% от 8 000 = 8 000 × 0,108 = 864 человека."
+        },
+      ]
+    },
+    {
+      type: "stacked-bar",
+      title: "Гистограмма: Расходы на маркетинг по каналам (тыс. $)",
+      years: ["2022\n(100к)", "2023\n(150к)", "2024\n(220к)"],
+      totals: [100, 150, 220],
+      segments: [
+        { label: "Соцсети", color: "#4f7cff", percents: [30, 45, 55] },
+        { label: "Контекстная реклама", color: "#f97316", percents: [40, 30, 25] },
+        { label: "Инфлюенсеры", color: "#22c55e", percents: [20, 15, 15] },
+        { label: "Рассылки", color: "#f5c842", percents: [10, 10, 5] },
+      ],
+      questions: [
+        {
+          text: "Какой суммарный бюджет выделен на «Инфлюенсеров» за 3 года?",
+          type: "radio",
+          options: ["55к", "75,5к", "85к", "92к"],
+          answer: 1,
+          explanation: "2022: 100×0,20=20к | 2023: 150×0,15=22,5к | 2024: 220×0,15=33к. Итого: 20+22,5+33=75,5к."
+        },
+        {
+          text: "Разница между бюджетом на «Соцсети» и «Рассылки» в 2024 году?",
+          type: "radio",
+          options: ["85к", "110к", "125к", "140к"],
+          answer: 1,
+          explanation: "Соцсети 2024: 220×0,55=121к. Рассылки 2024: 220×0,05=11к. Разница: 121−11=110к."
+        },
+        {
+          text: "Процентное изменение бюджета на «Соцсети» в 2024 по сравнению с 2022?",
+          type: "radio",
+          options: ["+120%", "+303,3%", "+400%", "+510%"],
+          answer: 1,
+          explanation: "2022: 100×0,30=30к. 2024: 220×0,55=121к. Изменение: (121−30)/30×100=303,3%."
+        },
+        {
+          text: "Сумма «Контекста» и «Рассылок» в 2023 году?",
+          type: "radio",
+          options: ["45к", "60к", "75к", "90к"],
+          answer: 1,
+          explanation: "Контекст 2023: 150×0,30=45к. Рассылки 2023: 150×0,10=15к. Сумма: 45+15=60к."
+        },
+      ]
+    },
+    {
+      type: "pie",
+      title: "Круговая диаграмма: Парк автомобилей компании по типам",
+      slices: [
+        { label: "Седаны", color: "#4f7cff", pct: 55 },
+        { label: "Внедорожники", color: "#f97316", pct: 25 },
+        { label: "Грузовые", color: "#22c55e", pct: 15 },
+        { label: "Спецтехника", color: "#f5c842", pct: 5 },
+      ],
+      questions: [
+        {
+          text: "Сколько единиц техники составляют Седаны и Внедорожники, если всего в парке 1 200 машин?",
+          type: "radio",
+          options: ["840", "960", "1020", "1100"],
+          answer: 1,
+          explanation: "Седаны + Внедорожники = 55% + 25% = 80%. 1200 × 0,80 = 960 единиц."
+        },
+        {
+          text: "Соотношение типов: Седаны к Спецтехнике?",
+          type: "radio",
+          options: ["5:1", "8:1", "11:1", "15:1"],
+          answer: 2,
+          explanation: "Седаны 55%, Спецтехника 5%. 55:5 = 11:1."
+        },
+      ]
+    }
+  ]
+},
+
+// VARIANT 3 — household finance
+{
+  title: "Числовой тест — Вариант 3: Финансы домохозяйств",
+  blocks: [
+    {
+      type: "table",
+      title: "Таблица: Структура трат молодых семей, %",
+      headers: ["Категория", "Семьи с детьми", "Семьи без детей"],
+      rows: [
+        ["Продукты питания", "35,2", "24,5"],
+        ["Аренда/Ипотека", "28,5", "32,6"],
+        ["Образование/Кружки", "15,4", "5,8"],
+        ["Развлечения", "8,1", "22,4"],
+        ["Накопления", "5,3", "10,5"],
+        ["Другое", "7,5", "4,2"],
+      ],
+      questions: [
+        {
+          text: "Утверждение: «Сумма, откладываемая в накопления семьями без детей, больше, чем семьями с детьми»",
+          type: "tfu", answer: 2,
+          explanation: "Невозможно ответить. Известны только доли (5,3% и 10,5%), но не суммарные бюджеты каждого типа семей."
+        },
+        {
+          text: "Сколько тратят на продукты семьи с детьми, если на образование они тратят 154 000 тенге в месяц?",
+          type: "radio",
+          options: ["280 000", "352 000", "420 000", "500 000"],
+          answer: 1,
+          explanation: "Образование = 15,4%. 154 000 / 0,154 = 1 000 000 (общий бюджет). Продукты = 35,2%. 1 000 000 × 0,352 = 352 000 тенге."
+        },
+        {
+          text: "Во сколько раз доля трат на развлечения у семей без детей выше, чем у семей с детьми?",
+          type: "radio",
+          options: ["в 1,5 раза", "в 2,1 раза", "в 2,76 раза", "в 3,4 раза"],
+          answer: 2,
+          explanation: "22,4 ÷ 8,1 = 2,765 ≈ 2,76 раза."
+        },
+        {
+          text: "Какова сумма трат на «Аренду» в семьях без детей, если их общий бюджет 600 000 тенге?",
+          type: "radio",
+          options: ["145 200", "195 600", "220 400", "250 000"],
+          answer: 1,
+          explanation: "32,6% от 600 000 = 600 000 × 0,326 = 195 600 тенге."
+        },
+      ]
+    },
+    {
+      type: "stacked-bar",
+      title: "Гистограмма: Выручка сети кофеен (млн тенге)",
+      years: ["2022\n(200 млн)", "2023\n(350 млн)", "2024\n(550 млн)"],
+      totals: [200, 350, 550],
+      segments: [
+        { label: "Кофе с собой", color: "#4f7cff", percents: [50, 55, 60] },
+        { label: "Выпечка", color: "#f97316", percents: [25, 25, 20] },
+        { label: "Зерновой кофе", color: "#94a3b8", percents: [15, 10, 10] },
+        { label: "Аксессуары", color: "#f5c842", percents: [10, 10, 10] },
+      ],
+      questions: [
+        {
+          text: "Совокупная выручка от «Зернового кофе» за 3 года?",
+          type: "radio",
+          options: ["85 млн", "120 млн", "145 млн", "160 млн"],
+          answer: 1,
+          explanation: "2022: 200×0,15=30 | 2023: 350×0,10=35 | 2024: 550×0,10=55. Итого: 30+35+55=120 млн."
+        },
+        {
+          text: "Разница между «Кофе с собой» и «Выпечкой» в 2024 году?",
+          type: "radio",
+          options: ["150 млн", "220 млн", "280 млн", "330 млн"],
+          answer: 1,
+          explanation: "Кофе 2024: 550×0,60=330 млн. Выпечка 2024: 550×0,20=110 млн. Разница: 330−110=220 млн."
+        },
+        {
+          text: "Процентный рост «Кофе с собой» в 2024 относительно 2022?",
+          type: "radio",
+          options: ["+120%", "+230%", "+310%", "+450%"],
+          answer: 1,
+          explanation: "2022: 200×0,50=100 млн. 2024: 550×0,60=330 млн. Рост: (330−100)/100×100=230%."
+        },
+        {
+          text: "Сумма «Выпечки» и «Аксессуаров» в 2023 году?",
+          type: "radio",
+          options: ["90 млн", "122,5 млн", "145 млн", "160 млн"],
+          answer: 1,
+          explanation: "Выпечка 2023: 350×0,25=87,5 млн. Аксессуары 2023: 350×0,10=35 млн. Сумма: 87,5+35=122,5 млн."
+        },
+      ]
+    },
+    {
+      type: "pie",
+      title: "Круговая диаграмма: Состав инвестиционного портфеля",
+      slices: [
+        { label: "Акции", color: "#4f7cff", pct: 45 },
+        { label: "Облигации", color: "#f97316", pct: 35 },
+        { label: "Недвижимость", color: "#22c55e", pct: 15 },
+        { label: "Золото", color: "#f5c842", pct: 5 },
+      ],
+      questions: [
+        {
+          text: "Какова стоимость Акций и Золота в портфеле объёмом 10 000 000 тенге?",
+          type: "radio",
+          options: ["4 500 000", "5 000 000", "5 500 000", "6 000 000"],
+          answer: 1,
+          explanation: "Акции + Золото = 45% + 5% = 50%. 10 000 000 × 0,50 = 5 000 000 тенге."
+        },
+        {
+          text: "Пропорция Акции : Облигации : Золото?",
+          type: "radio",
+          options: ["5:3:1", "9:7:1", "11:9:2", "4:3:1"],
+          answer: 1,
+          explanation: "Акции:Облигации:Золото = 45:35:5. Делим на 5 → 9:7:1."
+        },
+      ]
+    }
+  ]
+},
+
+];
+
+// ======================== VERBAL DATA ========================
+const VERBAL_VARIANTS = [
+
+// VERBAL 0 — Official sample
+{
+  title: "Вербальный тест — Официальный образец",
+  passages: [
+    {
+      title: "Текст 1 — Мотоциклы и аварии",
+      text: "Несмотря на то, что за последние 7 лет средний пробег на одного мотоциклиста снижается, наблюдается увеличение продажи мотоциклов и, соответственно, количества аварий. Особенно это касается аварийности среди подростков и молодых людей. В прошлом году 45% всех аварий произошли с подростками до 16 лет, и ещё 20% — с молодыми людьми до 25 лет. Предварительные данные по этому году показывают некоторое улучшение, но факт остаётся фактом: количество мотоциклистов всех возрастов, ежегодно попадающих в аварии и получающих травмы, неприемлемо высоко.",
+      questions: [
+        {
+          text: "В большинстве ДТП с мотоциклами в прошлом году пострадали люди моложе 25 лет.",
+          answer: 0,
+          explanation: "ВЕРНО. 45% (подростки до 16) + 20% (до 25 лет) = 65% — это большинство всех аварий. Утверждение логически следует из текста."
+        },
+        {
+          text: "В этом году в авариях с мотоциклами пострадало меньше взрослых.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст лишь говорит о «некотором улучшении» в целом, не разделяя данные по возрасту на этот год."
+        },
+        {
+          text: "Есть тенденция к росту числа дорожных происшествий с мотоциклами в этом году.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо указывает на «некоторое улучшение» по предварительным данным этого года."
+        },
+        {
+          text: "За последние годы увеличился интерес к мотоциклам среди молодёжи.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст говорит об увеличении продаж мотоциклов, но не указывает причину — это может быть интерес любого возраста, а не только молодёжи."
+        },
+      ]
+    },
+    {
+      title: "Текст 2 — Безработица и сезонность",
+      text: "Проблема безработицы в рейтинге общественно значимых проблем занимает разные места. Всё зависит от того, в какое время года мы проводим социологический опрос населения. Достаточно знать, что около 70% занятых граждан на самом деле имеют сезонный характер работы. Прежде всего, это работники строительной индустрии и сельского хозяйства. В этих отраслях сезонность работы выражена самым ярким образом. Поэтому весенний социологический опрос обычно выводит безработицу на 1-2 места в рейтинге. Осенний срез общественного мнения опускает эту позицию на 4-5 пунктов. Потому что на тот момент строители и работники сельского хозяйства заняты на объектах и в полях.",
+      questions: [
+        {
+          text: "Проблема безработицы широко обсуждается среди населения.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст говорит о её позиции в рейтинге опросов, но не о том, обсуждают ли её граждане в разговорах."
+        },
+        {
+          text: "70% населения имеют круглогодичную занятость.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо противоречит: 70% занятых имеют именно СЕЗОННЫЙ характер работы, а не круглогодичный."
+        },
+        {
+          text: "Сферы строительства и сельского хозяйства обеспечивают население сезонной работой.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо указывает, что строительство и сельское хозяйство — отрасли с наиболее выраженной сезонностью."
+        },
+        {
+          text: "Время года не влияет на результаты социологического опроса.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо указывает: весенний опрос выводит безработицу на 1-2 места, осенний — опускает на 4-5 позиций. Время года влияет существенно."
+        },
+      ]
+    },
+    {
+      title: "Текст 3 — Рекламная кампания",
+      text: "Иностранная компания решила увеличить объём продаж в ряде регионов с помощью рекламной кампании. Подготовлены два ролика, которые будут показаны пользователям в мобильных мессенджерах и Инстаграм в течение шести недель; впоследствии этот срок может быть продлён. По ходу рекламной кампании будет проводиться анализ воздействия этих двух роликов. Печатные рекламные материалы будут выдержаны в том же стиле, что и видеоролики, а публиковать их первоначально планируется также в течение шести недель. Кампания в прессе будет ориентирована в основном на областные и районные центры.",
+      questions: [
+        {
+          text: "При разработке печатной рекламы не будет учитываться стиль видеороликов для социальных сетей.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо указывает: «Печатные рекламные материалы будут выдержаны в том же стиле, что и видеоролики»."
+        },
+        {
+          text: "Результаты рекламной кампании в прессе будут изучаться.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст говорит об анализе двух видеороликов, но ничего не упоминает об анализе кампании в прессе."
+        },
+        {
+          text: "Не исключается возможность дальнейшего показа рекламных роликов.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо говорит: «впоследствии этот срок может быть продлён»."
+        },
+        {
+          text: "Ролики и печатная реклама предназначены для отдельных регионов.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Ролики показываются в мессенджерах и Инстаграм (широко), пресса — в областных и районных центрах. Не сказано, что они предназначены для одних и тех же регионов."
+        },
+      ]
+    }
+  ]
+},
+
+// VERBAL 1 — Extended 50 questions (excerpts)
+{
+  title: "Вербальный тест — Вариант 2: Современные темы",
+  passages: [
+    {
+      title: "Текст 1 — Цифровизация и ИИ в госсекторе",
+      text: "Казахстан активно внедряет элементы искусственного интеллекта в работу государственных органов для оптимизации бюрократических процессов. Ожидается, что автоматизация рутинных задач позволит сократить время обработки запросов граждан на 30%. Однако внедрение таких систем требует значительных первоначальных затрат на серверное оборудование и кибербезопасность. В некоторых министерствах уже запущены пилотные чат-боты, способные отвечать на базовые вопросы без участия оператора. Тем не менее, для принятия решений в сложных юридических вопросах участие квалифицированного юриста остаётся обязательным условием.",
+      questions: [
+        {
+          text: "Все государственные органы Казахстана уже завершили внедрение систем ИИ.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст говорит «активно внедряет» — процесс продолжается. Слово «все» и «завершили» делают утверждение ложным."
+        },
+        {
+          text: "Внедрение ИИ в госсектор приведёт к снижению качества обслуживания граждан.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст говорит об оптимизации и сокращении времени обработки, но не оценивает качество обслуживания как «низкое»."
+        },
+        {
+          text: "Чат-боты в пилотных проектах могут самостоятельно решать сложные юридические споры.",
+          answer: 1,
+          explanation: "ЛОЖНО. Прямое противоречие: «для принятия решений в сложных юридических вопросах участие квалифицированного юриста остаётся обязательным»."
+        },
+        {
+          text: "Оптимизация процессов через ИИ сопряжена с финансовыми вложениями в техническую базу.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо указывает на «значительные первоначальные затраты на серверное оборудование и кибербезопасность»."
+        },
+      ]
+    },
+    {
+      title: "Текст 2 — Водные ресурсы и сельское хозяйство",
+      text: "Проблема дефицита поливной воды в южных регионах Казахстана требует перехода на влагосберегающие технологии, такие как капельное орошение. Сейчас лишь 15% фермерских хозяйств используют такие методы, в то время как остальные полагаются на традиционный арычный полив. Государство субсидирует до 50% затрат на закупку оборудования для капельного орошения, однако высокая стоимость импортных комплектующих остаётся барьером для мелких предпринимателей. Эксперты полагают, что без системной модернизации ирригационных сетей потери воды при транспортировке могут составить до 40%.",
+      questions: [
+        {
+          text: "Более половины фермеров Казахстана уже перешли на капельное орошение.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо говорит: «лишь 15% фермерских хозяйств используют такие методы»."
+        },
+        {
+          text: "Субсидии полностью покрывают расходы фермеров на покупку оборудования.",
+          answer: 1,
+          explanation: "ЛОЖНО. Субсидии покрывают «до 50%», а не «полностью» (100%)."
+        },
+        {
+          text: "Традиционные методы полива менее эффективны с точки зрения расхода воды, чем современные.",
+          answer: 0,
+          explanation: "ВЕРНО. Переход на капельное орошение требуется из-за «дефицита» и возможных «потерь воды до 40%», что логически означает большую эффективность современных методов."
+        },
+        {
+          text: "Мелкие предприниматели часто не могут позволить себе современные системы орошения из-за их цены.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо говорит: «высокая стоимость импортных комплектующих остаётся барьером для мелких предпринимателей»."
+        },
+      ]
+    },
+    {
+      title: "Текст 3 — Финтех-сектор",
+      text: "Казахстанский финтех-сектор является одним из самых развитых в СНГ. Высокий уровень проникновения смартфонов способствовал быстрому росту мобильного банкинга и бесконтактных платежей. В прошлом году объём безналичных транзакций в стране вырос в два раза, достигнув рекордных значений. Тем не менее, в сельской местности уровень финансовой грамотности и доступ к стабильному интернету остаются ниже, чем в городах. Это создаёт определённый цифровой разрыв, который Нацбанк планирует устранить через внедрение «цифрового тенге».",
+      questions: [
+        {
+          text: "В городах Казахстана интернет стабильнее, чем в сельских районах.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо говорит: в сельской местности «доступ к стабильному интернету остаётся ниже, чем в городах»."
+        },
+        {
+          text: "Внедрение «цифрового тенге» уже полностью устранило цифровой разрыв между городом и селом.",
+          answer: 1,
+          explanation: "ЛОЖНО. Нацбанк только «планирует» устранить разрыв — это будущее действие, а не уже завершённое."
+        },
+        {
+          text: "Объём наличных платежей в Казахстане в прошлом году сократился в два раза.",
+          answer: 2,
+          explanation: "НЕИЗВЕСТНО. Текст говорит о росте безналичных транзакций в два раза, но нет точных данных о том, насколько именно сократились наличные."
+        },
+      ]
+    }
+  ]
+},
+
+// VERBAL 2 — more themes
+{
+  title: "Вербальный тест — Вариант 3: Экономика и общество",
+  passages: [
+    {
+      title: "Текст 1 — Корпоративное обучение и LMS",
+      text: "Современные корпорации в Казахстане всё чаще отказываются от очных тренингов в пользу систем дистанционного обучения (LMS). Это позволяет сотрудникам проходить курсы в удобное время без отрыва от производства. Исследования HR-департаментов показывают, что микрообучение (короткие модули по 5–10 минут) усваивается на 20% лучше, чем длительные лекции. Несмотря на эффективность, LMS-платформы не всегда могут заменить практические занятия, требующие физического взаимодействия с оборудованием. В некоторых компаниях внедрена гибридная модель, сочетающая онлайн-теорию и очную практику.",
+      questions: [
+        {
+          text: "Микрообучение является более эффективным форматом, чем длинные лекции.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо говорит: «усваивается на 20% лучше, чем длительные лекции»."
+        },
+        {
+          text: "Все крупные компании Казахстана полностью перешли на LMS-платформы.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст говорит «всё чаще отказываются» — процесс продолжается, а не завершён. «Все» и «полностью» — ложные обобщения."
+        },
+        {
+          text: "Дистанционное обучение позволяет сотрудникам учиться, не прекращая основную работу.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо указывает: «без отрыва от производства»."
+        },
+        {
+          text: "LMS-системы идеально подходят для обучения работе со сложным физическим оборудованием.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо говорит: «LMS-платформы не всегда могут заменить практические занятия, требующие физического взаимодействия с оборудованием»."
+        },
+      ]
+    },
+    {
+      title: "Текст 2 — Средний коридор и логистика",
+      text: "Транскаспийский международный транспортный маршрут (ТМТМ), также известный как «Средний коридор», становится ключевой артерией между Китаем и Европой в обход традиционных северных путей. Казахстан инвестирует в расширение портов Актау и Курык, а также в строительство вторых путей на железной дороге «Достык – Мойынты». Ожидается, что пропускная способность маршрута вырастет до 10 млн тонн грузов к 2025 году. Однако для полной реализации потенциала необходимо упростить таможенные процедуры между странами-участницами и обновить контейнерный парк.",
+      questions: [
+        {
+          text: "«Средний коридор» проходит по территории Китая, Казахстана и стран Европы.",
+          answer: 0,
+          explanation: "ВЕРНО. Маршрут «между Китаем и Европой», Казахстан инвестирует в его инфраструктуру — значит, он проходит через эти территории."
+        },
+        {
+          text: "Пропускная способность портов Казахстана уже составляет 10 млн тонн в год.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст говорит: «ожидается, что... вырастет до 10 млн тонн к 2025 году» — это прогноз, а не текущий факт."
+        },
+        {
+          text: "Упрощение таможни рассматривается как необходимый шаг для развития ТМТМ.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо указывает: «для полной реализации потенциала необходимо упростить таможенные процедуры»."
+        },
+        {
+          text: "Весь груз из Китая в Европу теперь идёт только через Средний коридор.",
+          answer: 1,
+          explanation: "ЛОЖНО. Маршрут описан как альтернативный («в обход северных путей»), но нигде не сказано, что он единственный."
+        },
+      ]
+    },
+    {
+      title: "Текст 3 — Рынок труда и Skill Sharing",
+      text: "Концепция «Skill Sharing» (обмен навыками) набирает популярность в казахстанских ИТ-компаниях. Опытные разработчики уделяют часть рабочего времени наставничеству молодых специалистов. Это помогает сократить период адаптации новых сотрудников и повышает общую лояльность коллектива. Внедрение программ менторства требует изменения корпоративной культуры, так как не все опытные сотрудники готовы делиться знаниями без дополнительной мотивации. В компаниях, где наставничество оплачивается отдельно, эффективность программ на 40% выше.",
+      questions: [
+        {
+          text: "Менторство способствует более быстрому вхождению новых сотрудников в работу.",
+          answer: 0,
+          explanation: "ВЕРНО. Текст прямо говорит: «помогает сократить период адаптации новых сотрудников»."
+        },
+        {
+          text: "Все опытные разработчики стремятся участвовать в программах обмена навыками бесплатно.",
+          answer: 1,
+          explanation: "ЛОЖНО. Текст прямо говорит: «не все опытные сотрудники готовы делиться знаниями без дополнительной мотивации»."
+        },
+        {
+          text: "Финансовая мотивация наставников положительно сказывается на результатах обучения.",
+          answer: 0,
+          explanation: "ВЕРНО. «В компаниях, где наставничество оплачивается отдельно, эффективность программ на 40% выше»."
+        },
+      ]
+    }
+  ]
+},
+
+];
+
+// ======================== STATE ========================
+let currentMode = 'numeric';
+let currentVariant = 0;
+let currentType = '';
+let allQuestions = [];
+let answers = [];
+let score = 0;
+
+function goHome() {
+  showScreen('home');
+}
+
+function showSelector(mode) {
+  currentMode = mode;
+  const sel = document.getElementById('selector');
+  const title = document.getElementById('sel-title');
+  const sub = document.getElementById('sel-sub');
+  const grid = document.getElementById('variants-grid');
+
+  if (mode === 'numeric') {
+    title.textContent = 'Числовой тест — выбери вариант';
+    sub.textContent = 'Таблицы, гистограммы, круговые диаграммы';
+    const variants = NUMERIC_VARIANTS;
+    grid.innerHTML = variants.map((v, i) =>
+      `<button class="variant-btn" onclick="startQuiz('numeric',${i})">${v.title}</button>`
+    ).join('');
+  } else {
+    title.textContent = 'Вербальный тест — выбери вариант';
+    sub.textContent = 'Верно / Ложно / Неизвестно';
+    const variants = VERBAL_VARIANTS;
+    grid.innerHTML = variants.map((v, i) =>
+      `<button class="variant-btn" onclick="startQuiz('verbal',${i})">${v.title}</button>`
+    ).join('');
+  }
+  showScreen('selector');
+}
+
+function goSelector() {
+  showSelector(currentMode);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ======================== QUIZ ENGINE ========================
+function startQuiz(type, variantIdx) {
+  currentType = type;
+  currentVariant = variantIdx;
+  answers = [];
+  score = 0;
+
+  if (type === 'numeric') {
+    renderNumericQuiz(variantIdx);
+  } else {
+    renderVerbalQuiz(variantIdx);
+  }
+  showScreen('quiz');
+}
+
+function renderNumericQuiz(idx) {
+  const variant = NUMERIC_VARIANTS[idx];
+  document.getElementById('quiz-title').textContent = variant.title;
+
+  // Collect all questions
+  allQuestions = [];
+  variant.blocks.forEach(block => {
+    block.questions.forEach(q => allQuestions.push({ ...q, blockType: block.type }));
+  });
+  answers = new Array(allQuestions.length).fill(null);
+
+  updateProgress();
+  renderNumericNav();
+
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+
+  variant.blocks.forEach((block, bi) => {
+    const panel = document.createElement('div');
+    panel.className = 'data-panel';
+    panel.innerHTML = `<h3>${block.title}</h3>`;
+
+    if (block.type === 'table') {
+      panel.innerHTML += renderTable(block);
+    } else if (block.type === 'stacked-bar') {
+      panel.innerHTML += renderStackedBar(block);
+    } else if (block.type === 'pie') {
+      panel.innerHTML += renderPie(block);
+    }
+    body.appendChild(panel);
+
+    // Q offset for this block
+    let qOffset = 0;
+    for (let b2 = 0; b2 < bi; b2++) qOffset += variant.blocks[b2].questions.length;
+
+    block.questions.forEach((q, qi) => {
+      const globalIdx = qOffset + qi;
+      const qDiv = document.createElement('div');
+      qDiv.className = 'q-block';
+      qDiv.id = `q-block-${globalIdx}`;
+      qDiv.innerHTML = `
+        <div class="q-num">Вопрос ${globalIdx + 1} из ${allQuestions.length}</div>
+        <div class="q-text">${q.text}</div>
+        ${q.type === 'tfu' ? renderTFUOptions(q, globalIdx) : renderRadioOptions(q, globalIdx)}
+        <div class="explanation" id="exp-${globalIdx}">${q.explanation}</div>
+      `;
+      body.appendChild(qDiv);
+    });
+  });
+}
+
+function renderVerbalQuiz(idx) {
+  const variant = VERBAL_VARIANTS[idx];
+  document.getElementById('quiz-title').textContent = variant.title;
+
+  allQuestions = [];
+  variant.passages.forEach(p => p.questions.forEach(q => allQuestions.push(q)));
+  answers = new Array(allQuestions.length).fill(null);
+
+  updateProgress();
+  renderNumericNav();
+
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+
+  let qOffset = 0;
+  variant.passages.forEach((passage) => {
+    const layout = document.createElement('div');
+    layout.className = 'verbal-layout';
+
+    // Left: text
+    const textPanel = document.createElement('div');
+    textPanel.className = 'verbal-text-panel';
+    textPanel.innerHTML = `<h3>${passage.title}</h3><div class="verbal-passage">${passage.text}</div>`;
+
+    // Right: questions
+    const qPanel = document.createElement('div');
+    qPanel.className = 'verbal-questions';
+
+    passage.questions.forEach((q, qi) => {
+      const globalIdx = qOffset + qi;
+      const qDiv = document.createElement('div');
+      qDiv.className = 'q-block';
+      qDiv.id = `q-block-${globalIdx}`;
+      qDiv.innerHTML = `
+        <div class="q-num">Вопрос ${globalIdx + 1} из ${allQuestions.length}</div>
+        <div class="q-text">${q.text}</div>
+        ${renderTFUOptions(q, globalIdx)}
+        <div class="explanation" id="exp-${globalIdx}">${q.explanation}</div>
+      `;
+      qPanel.appendChild(qDiv);
+    });
+
+    layout.appendChild(textPanel);
+    layout.appendChild(qPanel);
+    body.appendChild(layout);
+    qOffset += passage.questions.length;
+  });
+}
+
+function renderTable(block) {
+  let html = '<div class="chart-wrap"><table class="data-table"><thead><tr>';
+  block.headers.forEach(h => html += `<th>${h}</th>`);
+  html += '</tr></thead><tbody>';
+  block.rows.forEach(row => {
+    html += '<tr>';
+    row.forEach((cell, ci) => html += `<td>${cell}${ci > 0 ? '%' : ''}</td>`);
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderStackedBar(block) {
+  const colors = block.segments.map(s => s.color);
+  let html = '<div>';
+  block.years.forEach((year, yi) => {
+    const label = year.replace('\n', ' ');
+    html += `<div class="stacked-bar-row">
+      <div class="stacked-bar-year">${label}</div>
+      <div class="stacked-bar">`;
+    block.segments.forEach((seg, si) => {
+      const pct = seg.percents[yi];
+      html += `<div class="sb-seg" style="width:${pct}%;background:${seg.color}" title="${seg.label}: ${pct}%">${pct}%</div>`;
+    });
+    html += '</div></div>';
+  });
+  html += '<div class="chart-legend">';
+  block.segments.forEach(seg => {
+    html += `<div class="legend-item"><div class="legend-dot" style="background:${seg.color}"></div>${seg.label}</div>`;
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function renderPie(block) {
+  const size = 180;
+  const cx = size / 2, cy = size / 2, r = 70;
+  let startAngle = -Math.PI / 2;
+  let paths = '';
+  block.slices.forEach(slice => {
+    const angle = (slice.pct / 100) * 2 * Math.PI;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(startAngle + angle);
+    const y2 = cy + r * Math.sin(startAngle + angle);
+    const large = angle > Math.PI ? 1 : 0;
+    // label pos
+    const midAngle = startAngle + angle / 2;
+    const lx = cx + (r * 0.65) * Math.cos(midAngle);
+    const ly = cy + (r * 0.65) * Math.sin(midAngle);
+    paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${slice.color}" opacity="0.9"/>`;
+    paths += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="12" font-weight="600">${slice.pct}%</text>`;
+    startAngle += angle;
+  });
+  let legend = '<div class="pie-legend">';
+  block.slices.forEach(s => {
+    legend += `<div class="pie-legend-item"><div class="pie-swatch" style="background:${s.color}"></div>${s.label} (${s.pct}%)</div>`;
+  });
+  legend += '</div>';
+  return `<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}</svg>
+    ${legend}
+  </div>`;
+}
+
+function renderTFUOptions(q, idx) {
+  const labels = ['Верно', 'Ложно', 'Неизвестно'];
+  const colors = ['#22c55e', '#ef4444', '#f5c842'];
+  return `<div class="tfu-options">` +
+    labels.map((l, i) =>
+      `<button class="tfu-btn" id="tfu-${idx}-${i}" onclick="answerTFU(${idx},${i})">${l}</button>`
+    ).join('') +
+    '</div>';
+}
+
+function renderRadioOptions(q, idx) {
+  return `<div class="options">` +
+    q.options.map((opt, i) =>
+      `<button class="option-btn" id="opt-${idx}-${i}" onclick="answerRadio(${idx},${i})">
+        <div class="opt-mark"></div><span>${opt}</span>
+      </button>`
+    ).join('') +
+    '</div>';
+}
+
+function answerTFU(qIdx, chosen) {
+  if (answers[qIdx] !== null) return;
+  answers[qIdx] = chosen;
+  const q = allQuestions[qIdx];
+  const correct = q.answer;
+  const labels = ['Верно', 'Ложно', 'Неизвестно'];
+  [0,1,2].forEach(i => {
+    const btn = document.getElementById(`tfu-${qIdx}-${i}`);
+    if (!btn) return;
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+  if (chosen === correct) score++;
+  document.getElementById(`exp-${qIdx}`).classList.add('show');
+  updateProgress();
+  updateDot(qIdx, chosen === correct);
+  checkFinished();
+}
+
+function answerRadio(qIdx, chosen) {
+  if (answers[qIdx] !== null) return;
+  answers[qIdx] = chosen;
+  const q = allQuestions[qIdx];
+  const correct = q.answer;
+  const opts = document.querySelectorAll(`[id^="opt-${qIdx}-"]`);
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) { btn.classList.add('correct'); btn.querySelector('.opt-mark').textContent = '✓'; }
+    else if (i === chosen && chosen !== correct) { btn.classList.add('wrong'); btn.querySelector('.opt-mark').textContent = '✗'; }
+  });
+  if (chosen === correct) score++;
+  document.getElementById(`exp-${qIdx}`).classList.add('show');
+  updateProgress();
+  updateDot(qIdx, chosen === correct);
+  checkFinished();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  const total = allQuestions.length;
+  document.getElementById('progress-fill').style.width = (answered / total * 100) + '%';
+  document.getElementById('score-badge').textContent = `${score} / ${answered}`;
+}
+
+function renderNumericNav() {
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = allQuestions.map((_, i) =>
+    `<div class="q-dot" id="dot-${i}" onclick="scrollToQ(${i})">${i+1}</div>`
+  ).join('');
+}
+
+function updateDot(idx, correct) {
+  const dot = document.getElementById(`dot-${idx}`);
+  if (!dot) return;
+  dot.classList.remove('answered');
+  dot.classList.add(correct ? 'correct' : 'wrong');
+}
+
+function scrollToQ(idx) {
+  const el = document.getElementById(`q-block-${idx}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function checkFinished() {
+  const answered = answers.filter(a => a !== null).length;
+  if (answered === allQuestions.length) {
+    setTimeout(showResults, 800);
+  }
+}
+
+function showResults() {
+  const total = allQuestions.length;
+  const pct = Math.round(score / total * 100);
+  document.getElementById('res-score').textContent = `${pct}%`;
+  document.getElementById('res-label').textContent = `${score} из ${total} правильных ответов`;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = total - score;
+
+  // Ring
+  const circ = 2 * Math.PI * 68;
+  const fill = document.getElementById('ring-fill');
+  fill.style.strokeDasharray = circ;
+  fill.style.strokeDashoffset = circ;
+  fill.style.stroke = pct >= 70 ? 'url(#rg)' : pct >= 50 ? '#f5c842' : '#ef4444';
+  setTimeout(() => {
+    fill.style.strokeDashoffset = circ * (1 - pct / 100);
+  }, 100);
+
+  showScreen('results');
+}
+
+function restartQuiz() {
+  startQuiz(currentType, currentVariant);
+}
+</script>
+</body>
+</html>
