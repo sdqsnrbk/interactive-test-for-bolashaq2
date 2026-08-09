@@ -1,1413 +1,914 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Болашак — Тренажёр</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #0d0f14;
-  --surface: #161923;
-  --card: #1e2330;
-  --border: #2a3048;
-  --accent: #4f7cff;
-  --accent2: #00d4aa;
-  --gold: #f5c842;
-  --text: #e8ecf4;
-  --muted: #7b8aaa;
-  --correct: #22c55e;
-  --wrong: #ef4444;
-  --radius: 14px;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Golos Text', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-/* ——— SCREENS ——— */
-.screen { display: none; }
-.screen.active { display: block; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бюджетная Система и Бюджетный Процесс РК / ҚР Бюджет Жүйесі мен Бюджет Процесі</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        kazakh: {
+                            blue: '#00AFCA',
+                            gold: '#F8B323',
+                            darkBlue: '#0F2537',
+                            cardBg: '#1E293B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00AFCA;
+        }
 
-/* ——— HOME ——— */
-#home {
-  min-height: 100vh;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  position: relative;
-}
-#home.active { display: flex; }
-.bg-glow {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(79,124,255,0.12) 0%, transparent 70%),
-              radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,212,170,0.08) 0%, transparent 70%);
-}
-.home-inner { position: relative; z-index: 1; text-align: center; max-width: 700px; width: 100%; }
-.badge {
-  display: inline-block;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff;
-  font-family: 'Unbounded', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  padding: 6px 18px;
-  border-radius: 50px;
-  margin-bottom: 28px;
-  text-transform: uppercase;
-}
-h1 {
-  font-family: 'Unbounded', sans-serif;
-  font-size: clamp(32px, 6vw, 60px);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  margin-bottom: 16px;
-}
-.subtitle { color: var(--muted); font-size: 17px; margin-bottom: 50px; line-height: 1.6; }
-.home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
-@media(max-width:560px){ .home-cards { grid-template-columns: 1fr; } }
-.home-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px 28px;
-  cursor: pointer;
-  transition: all .25s;
-  text-align: left;
-  position: relative;
-  overflow: hidden;
-}
-.home-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(135deg, var(--accent) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity .25s;
-}
-.home-card.green::before { background: linear-gradient(135deg, var(--accent2) 0%, transparent 60%); }
-.home-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 20px 50px rgba(79,124,255,0.2); }
-.home-card.green:hover { border-color: var(--accent2); box-shadow: 0 20px 50px rgba(0,212,170,0.2); }
-.home-card:hover::before { opacity: 0.07; }
-.card-icon { font-size: 36px; margin-bottom: 14px; }
-.card-title { font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-.card-desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.card-arrow { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--muted); }
+        .tree-line {
+            position: relative;
+        }
+        .tree-line::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            width: 2px;
+            height: 12px;
+            background-color: #475569;
+        }
 
-/* ——— SELECTOR ——— */
-#selector { padding: 40px 20px; max-width: 900px; margin: 0 auto; }
-.back-btn {
-  background: none; border: 1px solid var(--border); color: var(--muted);
-  padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px;
-  margin-bottom: 32px; display: inline-flex; align-items: center; gap: 6px;
-  transition: all .2s; font-family: 'Golos Text', sans-serif;
-}
-.back-btn:hover { border-color: var(--accent); color: var(--text); }
-.section-title { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-.section-sub { color: var(--muted); margin-bottom: 32px; }
-.variants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-.variant-btn {
-  background: var(--card); border: 1px solid var(--border);
-  color: var(--text); padding: 18px 14px; border-radius: var(--radius);
-  cursor: pointer; text-align: center; transition: all .2s;
-  font-family: 'Golos Text', sans-serif; font-size: 14px; font-weight: 600;
-}
-.variant-btn:hover { border-color: var(--accent); background: rgba(79,124,255,0.08); transform: translateY(-2px); }
+        .node-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .node-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 175, 202, 0.25);
+        }
 
-/* ——— QUIZ ——— */
-#quiz { padding: 0; max-width: 1200px; margin: 0 auto; }
-.quiz-header {
-  background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 16px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  position: sticky; top: 0; z-index: 100;
-}
-.quiz-title { font-family: 'Unbounded', sans-serif; font-size: 15px; font-weight: 700; flex: 1; }
-.progress-bar { height: 4px; background: var(--border); border-radius: 2px; flex: 2; min-width: 100px; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .4s; }
-.score-badge { background: var(--card); border: 1px solid var(--border); padding: 5px 14px; border-radius: 50px; font-size: 13px; color: var(--muted); }
-
-.quiz-body { padding: 28px; }
-
-/* data panel */
-.data-panel {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
-}
-.data-panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 18px; }
-
-/* TABLE */
-.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.data-table th { background: var(--surface); padding: 10px 14px; text-align: left; color: var(--muted); font-size: 13px; border: 1px solid var(--border); }
-.data-table td { padding: 10px 14px; border: 1px solid var(--border); line-height: 1.4; }
-.data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
-.data-table td:last-child, .data-table th:last-child { text-align: right; font-weight: 600; color: var(--accent); }
-.data-table td:nth-child(2), .data-table th:nth-child(2) { text-align: right; font-weight: 600; color: #7dd3fc; }
-
-/* Q BLOCK */
-.q-block { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; }
-.q-num { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-.q-text { font-size: 16px; line-height: 1.6; margin-bottom: 20px; font-weight: 500; }
-
-/* VERBAL LAYOUT */
-.verbal-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-@media(max-width:700px){ .verbal-layout { grid-template-columns: 1fr; } }
-.verbal-text-panel {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 24px; position: sticky; top: 80px; height: fit-content;
-}
-.verbal-text-panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; }
-.verbal-passage { font-size: 15px; line-height: 1.8; color: var(--text); }
-.verbal-questions { display: flex; flex-direction: column; gap: 16px; }
-
-/* OPTIONS */
-.options { display: flex; flex-direction: column; gap: 10px; }
-.option-btn {
-  background: var(--surface); border: 1px solid var(--border);
-  color: var(--text); padding: 13px 18px; border-radius: 10px;
-  cursor: pointer; text-align: left; font-size: 15px;
-  transition: all .18s; font-family: 'Golos Text', sans-serif;
-  display: flex; align-items: center; gap: 12px;
-}
-.option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,124,255,0.07); }
-.option-btn .opt-mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
-.option-btn.correct { border-color: var(--correct); background: rgba(34,197,94,0.1); }
-.option-btn.correct .opt-mark { border-color: var(--correct); background: var(--correct); }
-.option-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.1); }
-.option-btn.wrong .opt-mark { border-color: var(--wrong); background: var(--wrong); }
-.option-btn:disabled { cursor: default; }
-
-/* TRUE/FALSE/UNKNOWN buttons */
-.tfu-options { display: flex; gap: 10px; flex-wrap: wrap; }
-.tfu-btn {
-  flex: 1; min-width: 90px;
-  background: var(--surface); border: 1px solid var(--border);
-  color: var(--text); padding: 12px 10px; border-radius: 10px;
-  cursor: pointer; text-align: center; font-size: 14px; font-weight: 600;
-  transition: all .18s; font-family: 'Golos Text', sans-serif;
-}
-.tfu-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,124,255,0.07); }
-.tfu-btn.correct { border-color: var(--correct); background: rgba(34,197,94,0.12); color: var(--correct); }
-.tfu-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.12); color: var(--wrong); }
-.tfu-btn:disabled { cursor: default; }
-
-/* EXPLANATION */
-.explanation {
-  margin-top: 14px; padding: 16px 18px;
-  background: rgba(79,124,255,0.07); border: 1px solid rgba(79,124,255,0.25);
-  border-radius: 10px; font-size: 14px; line-height: 1.7; color: var(--muted);
-  display: none;
-}
-.explanation.show { display: block; }
-.explanation strong { color: var(--text); }
-
-/* RESULTS */
-.results-panel {
-  max-width: 600px; margin: 60px auto; text-align: center; padding: 20px;
-}
-.results-ring { width: 160px; height: 160px; margin: 0 auto 32px; }
-.results-ring svg { transform: rotate(-90deg); }
-.ring-bg { fill: none; stroke: var(--border); stroke-width: 12; }
-.ring-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
-.results-score { font-family: 'Unbounded', sans-serif; font-size: 42px; font-weight: 900; margin-bottom: 8px; }
-.results-label { color: var(--muted); margin-bottom: 32px; font-size: 16px; }
-.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 36px; }
-.res-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-.res-card .val { font-family: 'Unbounded', sans-serif; font-size: 28px; font-weight: 700; }
-.res-card .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
-.val.green { color: var(--correct); }
-.val.red { color: var(--wrong); }
-.restart-btn {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff; border: none; padding: 14px 36px;
-  border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600;
-  font-family: 'Golos Text', sans-serif; margin: 8px;
-  transition: opacity .2s;
-}
-.restart-btn:hover { opacity: 0.85; }
-.restart-btn.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
-
-/* SVG CHARTS */
-.chart-wrap { overflow-x: auto; }
-svg text { font-family: 'Golos Text', sans-serif; }
-
-/* NAV DOTS */
-.q-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 20px 28px 0; }
-.q-dot {
-  width: 32px; height: 32px; border-radius: 8px;
-  background: var(--card); border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; cursor: pointer; transition: all .15s; color: var(--muted);
-}
-.q-dot.answered { background: rgba(79,124,255,0.15); border-color: var(--accent); color: var(--accent); }
-.q-dot.correct { background: rgba(34,197,94,0.15); border-color: var(--correct); color: var(--correct); }
-.q-dot.wrong { background: rgba(239,68,68,0.15); border-color: var(--wrong); color: var(--wrong); }
-
-/* PIE */
-.pie-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.pie-legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.pie-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
-
-/* STACKED BAR */
-.stacked-bar-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-.stacked-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.stacked-bar-year { font-size: 13px; width: 140px; flex-shrink: 0; color: var(--muted); }
-.stacked-bar { flex: 1; height: 36px; display: flex; border-radius: 6px; overflow: hidden; }
-.sb-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; transition: opacity .2s; cursor: default; }
-.sb-seg:hover { opacity: 0.85; }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-.legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
-
-/* scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-@media(max-width:600px){
-  .quiz-header { padding: 12px 16px; }
-  .quiz-body { padding: 16px; }
-  .q-nav { margin: 12px 16px 0; }
-  .stacked-bar-year { width: 100px; font-size: 11px; }
-}
-</style>
+        @keyframes pulse-gold {
+            0%, 100% { border-color: #F8B323; box-shadow: 0 0 15px rgba(248, 179, 35, 0.6); }
+            50% { border-color: #00AFCA; box-shadow: 0 0 20px rgba(0, 175, 202, 0.8); }
+        }
+        .search-matched {
+            animation: pulse-gold 2s infinite;
+        }
+    </style>
 </head>
-<body>
-<div class="bg-glow"></div>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-kazakh-blue selection:text-white">
 
-<!-- HOME -->
-<div id="home" class="screen active">
-  <div class="home-inner">
-    <div class="badge">Стипендия 🏆</div>
-    <h1>Тренажёр<br>Болашак</h1>
-    <p class="subtitle">Подготовься к первому туру конкурсного отбора.<br>Числовые и вербальные тесты с объяснениями.</p>
-    <div class="home-cards">
-      <div class="home-card" onclick="showSelector('numeric')">
-        <div class="card-icon">📊</div>
-        <div class="card-title">Числовой тест</div>
-        <div class="card-desc">Таблицы, гистограммы, круговые диаграммы. 10 вариантов.</div>
-        <div class="card-arrow">→</div>
-      </div>
-      <div class="home-card green" onclick="showSelector('verbal')">
-        <div class="card-icon">📖</div>
-        <div class="card-title">Вербальный тест</div>
-        <div class="card-desc">Тексты и утверждения: Верно / Ложно / Неизвестно. 3 варианта.</div>
-        <div class="card-arrow">→</div>
-      </div>
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Logo / Title -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 text-xl font-bold shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-coins text-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+                        Бюджетный Процесс РК / ҚР Бюджеттік Процесі 
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Бюджетный Кодекс РК / ҚР Бюджет Кодексі</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Как устроены доходы, расходы, утверждение и контроль казны / Кірістер, шығыстар, бекіту және қазынаны бақылау құрылымы</p>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-md min-w-[260px] relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Поиск / Іздеу (КПН/КТС, НДС/ҚҚС, трансферт, Мажилис/Мәжіліс, Казначейство/Қазынашылық)..." 
+                    class="w-full pl-10 pr-10 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all">
+                <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- View Switchers -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button data-tab="architecture" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-emerald-500 text-slate-950 font-bold shadow">
+                    <i class="fa-solid fa-sitemap mr-1"></i> Структура / Құрылым
+                </button>
+                <button data-tab="revenues" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Доходы / Доходы (Табыстар)
+                </button>
+                <button data-tab="spending" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-receipt mr-1"></i> Расходы / Шығыстар
+                </button>
+                <button data-tab="cycle" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-days mr-1"></i> Этапы / Кезеңдер
+                </button>
+                <button data-tab="decision" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-gavel mr-1"></i> Кто решает / Кім шешеді?
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- FILTER & TOOLBAR -->
+        <div id="toolbar" class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2" id="filterChips">
+                <span class="text-xs text-slate-400 font-semibold mr-1">Фильтр / Сүзгі:</span>
+                <button data-filter="all" class="filter-chip active-filter px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Все / Барлығы</button>
+                <button data-filter="national" class="filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-amber-300 border border-amber-500/30 hover:bg-slate-700">Республиканский & Нацфонд / Республикалық & Ұлттық қор</button>
+                <button data-filter="regional" class="filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-cyan-300 border border-cyan-500/30 hover:bg-slate-700">Областной уровень / Облыстық деңгей</button>
+                <button data-filter="local" class="filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-lime-300 border border-lime-500/30 hover:bg-slate-700">Районы и Села / Аудандар мен ауылдар (4-деңгей)</button>
+            </div>
+
+            <div id="treeControls" class="flex items-center gap-2">
+                <button id="expandAllBtn" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    <i class="fa-solid fa-folder-open mr-1"></i> Раскрыть всё / Барлығын ашу
+                </button>
+                <button id="collapseAllBtn" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    <i class="fa-solid fa-folder mr-1"></i> Свернуть всё / Барлығын жинау
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: BUDGET ARCHITECTURE TREE -->
+        <section id="view-architecture" class="view-section space-y-6">
+            <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex items-center justify-between flex-wrap gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap text-emerald-400"></i> Иерархия Бюджетной Системы РК / ҚР Бюджет Жүйесінің Иерархиясы
+                    </h2>
+                    <p class="text-xs text-slate-400">Унитарное устройство: от Госбюджета до 4-х уровней местных бюджетов / Унитарлы құрылым: Мемлекеттік бюджеттен жергілікті бюджеттердің 4 деңгейіне дейін</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="text-[11px] px-2.5 py-1 bg-amber-500/10 text-amber-300 border border-amber-500/30 rounded-lg">Нацфонд / Ұлттық қор</span>
+                    <span class="text-[11px] px-2.5 py-1 bg-blue-500/10 text-blue-300 border border-blue-500/30 rounded-lg">Республиканский / Республикалық</span>
+                    <span class="text-[11px] px-2.5 py-1 bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 rounded-lg">Местные / Жергілікті</span>
+                </div>
+            </div>
+            <div id="architectureContainer" class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 sm:p-6 overflow-x-auto min-h-[500px]">
+                <!-- Tree rendered by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: WHERE MONEY COMES FROM (REVENUES) -->
+        <section id="view-revenues" class="view-section hidden space-y-6">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-vault text-amber-400"></i>
+                    Откуда берутся деньги в Бюджете РК? / ҚР Бюджетіндегі ақша қайдан келеді?
+                </h2>
+                <p class="text-sm text-slate-400">Источники формирования: Налоги, Неналоговые поступления, Трансферты / Қалыптасу көздері: Салықтар, салықтық емес түсімдер, трансферттер</p>
+            </div>
+            <div id="revenuesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Revenues rendered by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: HOW AND WHO SPENDS IT (EXPENDITURES & ADMINISTRATORS) -->
+        <section id="view-spending" class="view-section hidden space-y-6">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-blue-400"></i>
+                    Кто и Как расходует бюджетные средства? / Бюджет қаражатын кім және қалай жұмсайды?
+                </h2>
+                <p class="text-sm text-slate-400">Администраторы (АБП/ББӘ), Казначейство, Госзакупки и Бюджетная классификация</p>
+            </div>
+            <div id="spendingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Spending logic rendered by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 4: BUDGET CYCLE & DATES (TIMELINE) -->
+        <section id="view-cycle" class="view-section hidden space-y-6">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-route text-kazakh-blue"></i>
+                    5 Этапов и Годовой Регламент / 5 Кезең және Жылдық Регламент
+                </h2>
+                <p class="text-sm text-slate-400">Строгий календарь: от макропрогноза до утверждения отчета в Парламенте / Қатаң күнтізбе: макроболжамнан Парламентте бекітуге дейін</p>
+            </div>
+
+            <!-- Timeline Diagram -->
+            <div id="cycleTimeline" class="space-y-6">
+                <!-- JS Timeline -->
+            </div>
+        </section>
+
+        <!-- VIEW 5: WHO DECIDES? (GOVERNING BODIES & ROLES) -->
+        <section id="view-decision" class="view-section hidden space-y-6">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gavel text-purple-400"></i>
+                    Кто решает? Полномочия органов / Кім шешеді? Органдардың өкілеттіктері
+                </h2>
+                <p class="text-sm text-slate-400">Президент, Правительство (Үкімет), МНЭ (ҰЭМ), Минфин (ҚМ), Парламент, Маслихаты & ВАП РК (ЖАП)</p>
+            </div>
+            <div id="decisionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Decision makers rendered by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- DETAIL MODAL SLIDE-OVER -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex justify-end transition-opacity">
+        <div class="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 flex flex-col justify-between shadow-2xl relative">
+            <button id="closeModalBtn" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modalContent" class="space-y-6 mt-2">
+                <!-- Content injected via JS -->
+            </div>
+            <div class="pt-6 border-t border-slate-800 text-xs text-slate-500 text-center">
+                Нормы Бюджетного Кодекса РК / ҚР Бюджет кодексінің нормалары
+            </div>
+        </div>
     </div>
-    <p style="color:var(--muted);font-size:13px;">После каждого ответа — детальное объяснение решения</p>
-  </div>
-</div>
 
-<!-- SELECTOR -->
-<div id="selector" class="screen">
-  <button class="back-btn" onclick="goHome()">← Главная</button>
-  <div class="section-title" id="sel-title">Выбери вариант</div>
-  <div class="section-sub" id="sel-sub"></div>
-  <div class="variants-grid" id="variants-grid"></div>
-</div>
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 flex flex-wrap justify-between items-center gap-2">
+            <div>© Бюджетная система РК / ҚР Бюджет жүйесі — Законодательные основы и регламент</div>
+            <div class="flex gap-4">
+                <span class="hover:text-emerald-400 transition"><i class="fa-solid fa-scale-balanced mr-1"></i> Бюджетный Кодекс РК / ҚР Бюджет Кодексі</span>
+                <span class="hover:text-amber-400 transition"><i class="fa-solid fa-building-columns mr-1"></i> МНЭ РК & МФ РК / ҚР ҰЭМ & ҚР ҚМ</span>
+            </div>
+        </div>
+    </footer>
 
-<!-- QUIZ -->
-<div id="quiz" class="screen">
-  <div class="quiz-header">
-    <button class="back-btn" style="margin:0" onclick="goSelector()">← Назад</button>
-    <div class="quiz-title" id="quiz-title"></div>
-    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-    <div class="score-badge" id="score-badge">0 / 0</div>
-  </div>
-  <div class="q-nav" id="q-nav"></div>
-  <div class="quiz-body" id="quiz-body"></div>
-</div>
+    <script>
+        // --- COMPLETE BILINGUAL BUDGET SYSTEM DATA MODEL ---
+        const budgetData = {
+            id: 'state_budget',
+            title: 'Государственный Бюджет РК / ҚР Мемлекеттік Бюджеті',
+            subtitle: 'Сводный баланс доходов и расходов государства / Мемлекеттің кірістері мен шығыстарының жиынтық теңгерімі',
+            type: 'national',
+            icon: 'fa-building-columns text-emerald-400',
+            badge: 'Сводный бюджет / Жиынтық бюджет',
+            description: 'Государственный бюджет представляет собой объединение Республиканского и Местных бюджетов без учета взаимопогашающих операций между ними. Служит для комплексной оценки доходов и расходов страны.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Мемлекеттік бюджет республикалық және жергілікті бюджеттердің олардың арасындағы өзара өтелетін операцияларды есепке алмайтын бірігуін білдіреді.',
+            children: [
+                {
+                    id: 'nat_fund',
+                    title: 'Национальный Фонд РК / ҚР Ұлттық Қоры',
+                    subtitle: 'Сберегательный и Стабилизационный нефтяной фонд / Жинақтаушы және Тұрақтандырушы мұнай қоры',
+                    type: 'national',
+                    icon: 'fa-vault text-amber-400',
+                    badge: 'Финансовая подушка / Қаржылық жастық',
+                    description: 'Формируется за счет прямых налогов от предприятий нефтяного сектора (КПН, НДПИ, роялти). Служит для сбережения богатства будущим поколениям.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Мұнай секторы кәсіпорындарының тікелей салықтары есебінен қалыптасады (КТС, ПРС, роялти). Болашақ ұрпақ үшін байлықты жинақтауға арналған.',
+                    keyServices: [
+                        'Гарантированный трансферт в Республиканский Бюджет / Республикалық бюджетке кепілдендірілген трансферт',
+                        'Целевые трансферты на крупные проекты / Ірі инфрақұрылымдық жобаларға нысаналы трансферттер',
+                        'Программа "Нацфонд - детям" (50% инвестдохода) / "Ұлттық қор - балаларға" бағдарламасы (50% инвесттабыс)'
+                    ]
+                },
+                {
+                    id: 'rep_budget',
+                    title: 'Республиканский Бюджет (РБ) / Республикалық Бюджет (РБ)',
+                    subtitle: 'Центральный бюджет страны (Закон РК) / Елдің орталық бюджеті (ҚР Заңы)',
+                    type: 'national',
+                    icon: 'fa-landmark text-blue-400',
+                    badge: 'Закон РК / ҚР Заңы',
+                    description: 'Финансирует общегосударственные функции: оборону, безопасность, высшее образование, республиканские дороги, центральные министерства, выплату базовых пенсий и пособий.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Жалпымемлекеттік функцияларды қаржыландырады: қорғаныс, қауіпсіздік, жоғары білім, республикалық жолдар, орталық министрліктер, зейнетақылар мен жәрдемақыларды төлеу.',
+                    children: [
+                        {
+                            id: 'rb_revenues',
+                            title: 'Источники Доходов РБ / РБ Кіріс Көздері',
+                            subtitle: 'Централизованные налоги и перечисления / Орталықтандырылған салықтар мен аударымдар',
+                            type: 'national',
+                            icon: 'fa-arrow-down-to-line text-emerald-400',
+                            keyServices: [
+                                'КПН (Корпоративный налог) крупного бизнеса / Ірі бизнестің КТС-і',
+                                'НДС (100% в РБ) / ҚҚС (100% РБ-ге)',
+                                'Акцизы на импорт и товары / Импортқа және тауарларға акциздер',
+                                'Таможенные пошлины и ВТП на нефть / Кедендік баждар мен мұнайға ӘКБ',
+                                'Трансферты из Нацфонда / Ұлттық қордан трансферттер',
+                                'Бюджетные изъятия из регионов-доноров / Донор өңірлерден бюджеттік алып қоюлар'
+                            ]
+                        },
+                        {
+                            id: 'rb_expenditures',
+                            title: 'Ключевые Расходы РБ / РБ Негізгі Шығыстары',
+                            subtitle: 'Национальные приоритеты / Ұлттық басымдықтар',
+                            type: 'national',
+                            icon: 'fa-arrow-up-from-line text-rose-400',
+                            keyServices: [
+                                'Социальное обеспечение (пенсии, пособия) / Әлеуметтік қамсыздандыру (зейнетақы, жәрдемақы)',
+                                'Оборона, КНБ, МВД, МЧС, СГО / Қорғаныс, ҰҚК, ИІМ, ТЖМ, МКҚ',
+                                'Высшее образование и наука / Жоғары білім мен ғылым',
+                                'Республиканские автодороги / Республикалық автожолдар',
+                                'Субвенции слабым регионам / Әлсіз өңірлерге субвенциялар'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'local_budgets',
+                    title: 'Местные Бюджеты (4 Уровня) / Жергілікті Бюджеттер (4 деңгей)',
+                    subtitle: 'Финансовая основа регионов и сел / Өңірлер, аудандар мен ауылдардың қаржылық негізі',
+                    type: 'regional',
+                    icon: 'fa-map-location-dot text-cyan-400',
+                    badge: 'Решения Маслихатов / Мәслихаттар шешімі',
+                    description: 'Каждый уровень местного бюджета самостоятелен. Местные бюджеты обеспечивают повседневную жизнедеятельность городов, сел и областей.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Жергілікті бюджеттің әрбір деңгейі дербес. Жергілікті бюджеттер қалалардың, ауылдардың және облыстардың тыныс-тіршілігін қамтамасыз етеді.',
+                    children: [
+                        {
+                            id: 'lvl1_obl_budget',
+                            title: 'Уровень 1: Областной бюджет & Мегаполисы / 1-деңгей: Облыстық бюджет & Мегаполистер',
+                            subtitle: '17 Областей + Астана, Алматы, Шымкент / 17 Облыс + Астана, Алматы, Шымкент',
+                            type: 'regional',
+                            icon: 'fa-city text-cyan-300',
+                            description: 'Утверждается областным маслихатом. Финансирует межрайонные больницы, областные дороги, колледжи.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Облыстық мәслихат бекітеді. Ауданаралық ауруханаларды, облыстық жолдарды, колледждерді қаржыландырады.',
+                            keyServices: [
+                                'Доходы: КПН от МСБ, Часть ИПН, Налог на имущество юрлиц / Кірістер: ШОБ КТС-і, ЖТС бөлігі, Мүлік салығы',
+                                'Расходы: Областные больницы, спецшколы, колледжи, автодороги / Шығыстар: Облыстық ауруханалар, мектептер, колледждер, жолдар',
+                                'Субвенции районам / Аудандарға субвенциялар'
+                            ]
+                        },
+                        {
+                            id: 'lvl2_rayon_budget',
+                            title: 'Уровень 2: Бюджет Района / Города / 2-деңгей: Аудан / Қала Бюджеті',
+                            subtitle: 'Районные центры и города / Аудан орталықтары мен қалалар',
+                            type: 'local',
+                            icon: 'fa-house-flag text-lime-300',
+                            description: 'Утверждается районным маслихатом. Финансирует районное образование (школы, детсады), первичную медицину, ЖКХ.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Аудандық мәслихат бекітеді. Аудандық білім беруді (мектептер, балабақшалар), ТКШ-ны қаржыландырады.',
+                            keyServices: [
+                                'Доходы: ИПН, Земельный налог, Налог на транспорт / Кірістер: ЖТС, Жер салығы, Көлік салығы',
+                                'Расходы: Средние школы, районное ЖКХ, благоустройство / Шығыстар: Орта мектептер, аудандық ТКШ, абаттандыру'
+                            ]
+                        },
+                        {
+                            id: 'lvl3_selo_budget',
+                            title: 'Уровень 3 и 4: Бюджет Села / Сельского округа / 3 және 4-деңгей: Ауыл Бюджеті',
+                            subtitle: 'Свыше 2300 сельских бюджетов / 2300-ден астам ауылдық бюджет',
+                            type: 'local',
+                            icon: 'fa-wheat-awn text-lime-400',
+                            badge: 'Бюджет Села / Ауыл бюджеті',
+                            description: 'Самостоятельный бюджет сельского округа, которым распоряжается выборный Аким села с участием Схода местной общественности.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Сайланбалы Ауыл әкімі билік ететін ауылдық округтің дербес бюджеті.',
+                            keyServices: [
+                                'Доходы: Налог на имущество, Көлік салығы, Земельный налог жителей села / Кірістер: Жеке тұлғалардың мүлік, көлік және жер салықтары',
+                                'Расходы: Освещение улиц, вывоз мусора, ремонт внутрипоселковых дорог / Шығыстар: Көшелерді жарықтандыру, қоқыс шығару, ішкі жолдарды жөндеу'
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
 
-<!-- RESULTS -->
-<div id="results" class="screen">
-  <div class="results-panel">
-    <svg class="results-ring" viewBox="0 0 160 160">
-      <circle class="ring-bg" cx="80" cy="80" r="68"/>
-      <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="68" stroke="url(#rg)"/>
-      <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#4f7cff"/>
-        <stop offset="100%" stop-color="#00d4aa"/>
-      </linearGradient></defs>
-    </svg>
-    <div class="results-score" id="res-score"></div>
-    <div class="results-label" id="res-label"></div>
-    <div class="results-grid">
-      <div class="res-card"><div class="val green" id="res-correct">0</div><div class="lbl">Правильно</div></div>
-      <div class="res-card"><div class="val red" id="res-wrong">0</div><div class="lbl">Неправильно</div></div>
-    </div>
-    <button class="restart-btn" onclick="restartQuiz()">Повторить</button>
-    <button class="restart-btn secondary" onclick="goHome()">На главную</button>
-  </div>
-</div>
+        const revenuesList = [
+            {
+                id: 'tax_kpn',
+                title: 'КПН (Корпоративный Подоходный Налог) / КТС (Корпоративтік Табыс Салығы)',
+                subtitle: 'Налог на прибыль юридических лиц / Заңды тұлғалардың пайдасына салынатын салық',
+                type: 'national',
+                icon: 'fa-building text-amber-400',
+                badge: 'Ключевой налог / Негізгі салық',
+                description: 'КПН от крупного бизнеса зачисляется в Республиканский Бюджет. КПН от МСБ с 2020 года передан в Местные бюджеты.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Ірі бизнестен КТС Республикалық бюджетке, ал ШОБ-тан алынатын КТС Жергілікті бюджетке түседі.',
+                split: 'Крупный бизнес $\rightarrow$ Республиканский Бюджет | МСБ $\rightarrow$ Местный Бюджет / Ірі бизнес $\rightarrow$ РБ | ШОБ $\rightarrow$ Жергілікті бюджет'
+            },
+            {
+                id: 'tax_nds',
+                title: 'НДС (Налог на добавленную стоимость) / ҚҚС (Қосылған құнға салынатын салық)',
+                subtitle: '12% на товары и услуги / Тауарлар мен қызметтерге 12%',
+                type: 'national',
+                icon: 'fa-cart-shopping text-blue-400',
+                badge: '100% в Республику / 100% Республикаға',
+                description: 'Главный косвенный налог страны. Полностью поступает в Республиканский бюджет РК.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Елдің басты жанама салығы. Республикалық бюджетке толығымен түседі.',
+                split: '100% в Республиканский бюджет / 100% Республикалық бюджетке'
+            },
+            {
+                id: 'tax_ipn',
+                title: 'ИПН (Индивидуальный Подоходный Налог) / ЖТС (Жеке Табыс Салығы)',
+                subtitle: '10% от зарплат и доходов граждан / Азаматтардың жалақысынан 10%',
+                type: 'regional',
+                icon: 'fa-user-tag text-cyan-400',
+                badge: '100% в Регионы / 100% Өңірлерге',
+                description: 'Удерживается работодателем с зарплат работников. Поступает в Бюджеты районов и областей.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Аудандар мен облыстардың бюджеттеріне түсіп, олардың басты кіріс базасын құрайды.',
+                split: '100% в Местные бюджеты / 100% Жергілікті бюджеттерге'
+            },
+            {
+                id: 'tax_subsoil',
+                title: 'НДПИ и Нефтяные Налоги / ПРС және Мұнай Салықтары',
+                subtitle: 'Налог на добычу полезных ископаемых / Пайдалы қазбаларды өндіруге салынатын салық',
+                type: 'national',
+                icon: 'fa-oil-well text-amber-300',
+                badge: 'Нацфонд РК / ҚР Ұлттық қоры',
+                description: 'Все прямые налоги от нефтяного сектора зачисляются напрямую в Национальный фонд РК.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Мұнай секторынан алынатын барлық салықтар тікелей Ұлттық қорға аударылады.',
+                split: '100% в Национальный Фонд РК / 100% ҚР Ұлттық Қорына'
+            },
+            {
+                id: 'transfers_nf',
+                title: 'Трансферты из Нацфонда в РБ / Ұлттық қордан РБ-ге трансферттер',
+                subtitle: 'Гарантированный и Целевой трансферты / Кепілдендірілген және Нысаналы трансферттер',
+                type: 'national',
+                icon: 'fa-hand-holding-dollar text-emerald-400',
+                badge: 'Пополнение казны / Қазынаны толықтыру',
+                description: 'Ежегодно перечисляются из Нацфонда в Республиканский Бюджет по Закону РК.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Жыл сайын Ұлттық қордан Республикалық бюджетке ҚР Заңы бойынша аударылады.',
+                split: 'Нацфонд $\rightarrow$ Республиканский Бюджет / Ұлттық қор $\rightarrow$ Республикалық Бюджет'
+            },
+            {
+                id: 'tax_property',
+                title: 'Налоги на имущество, авто и землю / Мүлік, көлік және жер салықтары',
+                subtitle: 'Местные налоги граждан и компаний / Азаматтар мен компаниялардың жергілікті салықтары',
+                type: 'local',
+                icon: 'fa-car-rear text-lime-400',
+                badge: 'Бюджет района и села / Аудан мен ауыл бюджеті',
+                description: 'Налог на транспорт, земельный налог и налог на имущество остаются в районах и селах.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Көлік, жер және мүлік салықтары толығымен аудандар мен ауылдарда қалады.',
+                split: '100% в Районный и Сельский Бюджеты / 100% Аудандық және Ауылдық Бюджеттерге'
+            }
+        ];
 
-<script>
-// ======================== DATA ========================
-const NUMERIC_VARIANTS = [
+        const spendingList = [
+            {
+                id: 'abp_concept',
+                title: 'Администраторы Бюджетных Программ / Бюджеттік Бағдарламалардың Әкімшілері (АБП / ББӘ)',
+                subtitle: 'Кто имеет право распоряжаться деньгами / Ақшаны жұмсауға кімнің құқығы бар',
+                type: 'national',
+                icon: 'fa-user-tie text-blue-400',
+                badge: 'Главные распорядители / Бас өкімшілер',
+                description: 'Государственные органы (Министерства, Агентства, Управления акиматов), ответственные за планирование и освоение бюджетных средств.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Бюджет қаражатын жоспарлауға және тиімді игеруге жауапты мемлекеттік органдар.',
+                examples: 'Центральные: Минздрав, Минпросвещения. Местные: Областное управление образования, Отдел ЖКХ района. / Орталық: Денсаулық сақтау мин. Жергілікті: Білім басқармасы, ТКШ бөлімі.'
+            },
+            {
+                id: 'treasury',
+                title: 'Комитет Казначейства МФ РК / ҚР ҚМ Қазынашылық Комитеті',
+                subtitle: 'Оператор платежей и контроля счетов / Төлемдер мен шоттарды бақылау операторы',
+                type: 'national',
+                icon: 'fa-building-columns text-emerald-400',
+                badge: 'Контроль выплат / Төлемдерді бақылау',
+                description: 'Все средства лежат на Едином казначейском счете в Нацбанке. Казначейство проводит платежи по актам выполненных работ.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Барлық қаражат Ұлттық банктегі Бірыңғай қазынашылық шотта жатыр.',
+                examples: 'Проверка договоров, проведение платежей / Шарттарды тексеру, төлемдерді жүргізу.'
+            },
+            {
+                id: 'goszakup',
+                title: 'Система Государственных Закупок / Мемлекеттік Сатып Алу Жүйесі',
+                subtitle: 'Портал goszakup.gov.kz / goszakup.gov.kz порталы',
+                type: 'national',
+                icon: 'fa-cart-flatbed text-purple-400',
+                badge: 'Закупки РК / ҚР Сатып алулары',
+                description: 'Трата бюджетных средств проходит через открытые электронные конкурсы и аукционы.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Бюджет қаражатын жұмсау электрондық конкурстар мен аукциондар арқылы өтеді.',
+                examples: 'Конкурсы на ремонт дорог, закуп медикаментов / Жол жөндеу, дәрі-дәрмек сатып алу конкурстары.'
+            },
+            {
+                id: 'budget_class',
+                title: 'Бюджетная Классификация / Бюджеттік Сыныптама',
+                subtitle: 'Единая шифровка каждого тенге / Әрбір теңгенің бірыңғай шифры',
+                type: 'regional',
+                icon: 'fa-barcode text-cyan-400',
+                badge: 'Кодирование / Шығыстарды кодтау',
+                description: 'Группировка расходов по функциональным, административным и экономическим кодам.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Шығыстарды функционалдық, әкімшілік және экономикалық кодтар бойынша топтастыру.',
+                examples: 'Специфика 111: Зарплата (Жалақы) | Специфика 414: Ремонт (Жөндеу).'
+            }
+        ];
 
-// VARIANT 0 — from official sample PDF (числовой тест)
-{
-  title: "Числовой тест — Официальный образец",
-  blocks: [
-    {
-      type: "table",
-      title: "Таблица: Результат соцопроса среди молодёжи 19 лет — «Почему Вы не учитесь?», %",
-      headers: ["Причина", "Мужчины", "Женщины"],
-      rows: [
-        ["Имеющийся уровень образования достаточен", "46,2", "43,7"],
-        ["Высокая стоимость обучения", "4,9", "5,5"],
-        ["Вынужден работать", "16,3", "10,9"],
-        ["Не смог поступить в учебное заведение", "0,5", "0,6"],
-        ["Был отчислен", "0,6", "0,3"],
-        ["Другое", "31,5", "39,0"],
-      ],
-      questions: [
-        {
-          text: "Утверждение: «Мужчин, отчисленных из учебного заведения, было больше, чем отчисленных женщин»",
-          type: "tfu", answer: 2,
-          explanation: "Ответ — Невозможно ответить. В таблице даны только проценты (мужчины 0,6%, женщины 0,3%), но не известен общий объём выборки по каждой группе. Невозможно сравнить абсолютные числа."
-        },
-        {
-          text: "Сколько мужчин не учатся из-за высокой цены обучения, если непоступивших мужчин 1500 человек?",
-          type: "radio",
-          options: ["7 350 человек", "10 200 человек", "14 700 человек", "16 500 человек"],
-          answer: 2,
-          explanation: "Непоступившие — 0,5%. Если 0,5% = 1500, то всего мужчин = 1500 / 0,005 = 300 000. Высокая стоимость — 4,9%. 300 000 × 0,049 = 14 700 человек."
-        },
-        {
-          text: "Во сколько раз число женщин, вынужденных работать, превышает число тех, кто не смог поступить?",
-          type: "radio",
-          options: ["в 10 раз", "в 11 раз", "в 15 раз", "в 18 раз"],
-          answer: 3,
-          explanation: "10,9 ÷ 0,6 = 18,17 ≈ 18 раз."
-        },
-        {
-          text: "Сколько женщин имеют «достаточный уровень» образования, если общее число опрошенных женщин 10 000 человек?",
-          type: "radio",
-          options: ["458 человек", "4 370 человек", "7 480 человек", "8 740 человек"],
-          answer: 1,
-          explanation: "43,7% от 10 000 = 10 000 × 0,437 = 4 370 человек."
-        },
-      ]
-    },
-    {
-      type: "stacked-bar",
-      title: "Диаграмма 1: Продажи ТОО «Флагман»",
-      years: ["2021г.\n(320 млн тг)", "2022г.\n(1370 млн тг)", "2023г.\n(3400 млн тг)"],
-      totals: [320, 1370, 3400],
-      segments: [
-        { label: "Розничные магазины", color: "#4f7cff", percents: [15, 17, 9] },
-        { label: "Интернет-магазин", color: "#f97316", percents: [32, 43, 52] },
-        { label: "Оптовые продажи", color: "#94a3b8", percents: [40, 30, 29] },
-        { label: "Корпоративные продажи", color: "#f5c842", percents: [13, 10, 10] },
-      ],
-      questions: [
-        {
-          text: "Какой оборот продаж был у интернет-магазинов в совокупности за период 2021–2023 гг.?",
-          type: "radio",
-          options: ["100,2 млн тенге", "1 760,8 млн тенге", "2 459,5 млн тенге", "Нет правильного ответа"],
-          answer: 2,
-          explanation: "2021: 320×0,32=102,4 | 2022: 1370×0,43=589,1 | 2023: 3400×0,52=1768 | Итого: 102,4+589,1+1768=2459,5 млн тенге."
-        },
-        {
-          text: "Какую разницу составили обороты продаж розничных магазинов и корпоративных продаж в 2021 г.?",
-          type: "radio",
-          options: ["6,4 млн тенге", "10,6 млн тенге", "30,2 млн тенге", "90,6 млн тенге"],
-          answer: 0,
-          explanation: "Розничные 2021: 320×0,15=48 млн. Корпоративные 2021: 320×0,13=41,6 млн. Разница: 48−41,6=6,4 млн тенге."
-        },
-        {
-          text: "Как изменился оборот оптовых продаж (в процентах) в 2022 г. по сравнению с предыдущим годом?",
-          type: "radio",
-          options: ["Снизился на 10%", "Увеличился на 240%", "Увеличился на 221%", "Невозможно ответить"],
-          answer: 2,
-          explanation: "2021 оптовые: 320×0,40=128 млн. 2022 оптовые: 1370×0,30=411 млн. Изменение: (411−128)/128×100=221,1% ≈ увеличился на 221%."
-        },
-        {
-          text: "Какой был совокупный оборот оптовых и корпоративных продаж в 2022 г.?",
-          type: "radio",
-          options: ["170,0 млн тенге", "548,0 млн тенге", "750,4 млн тенге", "1 320,6 млн тенге"],
-          answer: 1,
-          explanation: "Оптовые 2022: 1370×0,30=411 млн. Корпоративные 2022: 1370×0,10=137 млн. Сумма: 411+137=548 млн тенге."
-        },
-      ]
-    },
-    {
-      type: "pie",
-      title: "Диаграмма 2: Легковые автомобили по виду топлива, 2021 г.",
-      slices: [
-        { label: "Бензин", color: "#4f7cff", pct: 84 },
-        { label: "Дизель", color: "#f97316", pct: 12 },
-        { label: "Газ", color: "#94a3b8", pct: 4 },
-      ],
-      questions: [
-        {
-          text: "Сколько автомобилей работало на дизеле и газе, если общее число зарегистрированных автомобилей в 2021 г. составило 975 тыс.?",
-          type: "radio",
-          options: ["117 000", "143 000", "156 000", "81 000", "176 000"],
-          answer: 2,
-          explanation: "Дизель + Газ = 12% + 4% = 16%. 975 000 × 0,16 = 156 000 автомобилей."
-        },
-        {
-          text: "Каково соотношение количества автомобилей на бензине, дизеле и газе в 2021 г.?",
-          type: "radio",
-          options: ["1 к 5 к 10", "1 к 7 к 21", "3 к 7 к 10", "21 к 7 к 1", "21 к 3 к 1"],
-          answer: 4,
-          explanation: "Бензин:Дизель:Газ = 84:12:4. Делим на 4 → 21:3:1."
-        },
-      ]
-    }
-  ]
-},
+        const budgetCycleSteps = [
+            {
+                step: '1',
+                title: 'Прогнозирование и Лимиты / Болжамдау және Лимиттер',
+                timeframe: 'Январь — Май / Қаңтар — Мамыр',
+                deadline: 'До 15 Мая / 15 Мамырға дейін',
+                actor: 'Миннацэкономики РК (МНЭ/ҰЭМ) + Правительство (Үкімет)',
+                icon: 'fa-chart-pie text-amber-400',
+                description: 'МНЭ РК разрабатывает Прогноз социально-экономического развития на 5 лет и определяет лимиты расходов.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> ҰЭМ елдің 5 жылға арналған Әлеуметтік-экономикалық даму болжамын әзірлейді және шығыстар лимиттерін айқындайды.'
+            },
+            {
+                step: '2',
+                title: 'Заявка и Проект Бюджета / Өтінім және Бюджет Жобасы',
+                timeframe: 'Май — Август / Мамыр — Тамыз',
+                deadline: 'До 15 Августа / 15 Тамызға дейін',
+                actor: 'Минфин РК (МФ/ҚМ) + Республиканская Бюджетная Комиссия (РБК)',
+                icon: 'fa-file-signature text-blue-400',
+                description: 'МФ РК формирует проект Закона о Бюджете на 3 года. РБК под председательством Премьер-Министра защищает расходы.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> ҚМ 3 жылға арналған Бюджет туралы Заң жобасын қалыптастырады. РБК шығыстарды қорғайды.'
+            },
+            {
+                step: '3',
+                title: 'Рассмотрение в Парламенте / Парламентте Қарау және Бекіту',
+                timeframe: 'Сентябрь — Ноябрь / Қыркүйек — Қараша',
+                deadline: 'До 1 Декабря / 1 Декабрьге дейін',
+                actor: 'Мажилис + Сенат Парламента РК $\rightarrow$ Президент',
+                icon: 'fa-gavel text-purple-400',
+                description: 'Правительство вносит проект Закона в Мажилис до 1 сентября. Закон подписывает Президент РК.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Үкімет Заң жобасын Мәжіліске 1 қыркүйекке дейін енгізеді. Заңға Президент қол қояды.'
+            },
+            {
+                step: '4',
+                title: 'Исполнение Бюджета / Бюджетті Орындау',
+                timeframe: '1 Января — 31 Декабря / 1 Қаңтар — 31 Желтоқсан',
+                deadline: 'Финансовый год / Қаржы жылы',
+                actor: 'Правительство (Үкімет), АБП (ББӘ), Казначейство (Қазынашылық)',
+                icon: 'fa-play text-emerald-400',
+                description: 'Казначейство открывает лимиты. Проводятся госзакупки, выплачиваются зарплаты, строятся объекты.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Мемлекеттік сатып алулар жүргізіледі, жалақы төленеді, нысандар салынады.'
+            },
+            {
+                step: '5',
+                title: 'Аудит и Отчетность / Аудит және Есептілік',
+                timeframe: 'Январь — Июнь следующего года / Қаңтар — Маусым',
+                deadline: 'До 30 Июня / 30 Маусымға дейін',
+                actor: 'Высшая Аудиторская Палата (ВАП/ЖАП РК) + Парламент',
+                icon: 'fa-clipboard-check text-rose-400',
+                description: 'ВАП РК проводит независимый аудит освоения денег и выступает в Парламенте.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> ЖАП ақшаның игерілуіне тәуелсіз аудит жүргізеді және Парламентте сөз сөйлейді.'
+            }
+        ];
 
-// VARIANT 1 — migration table + ТехноГрупп + energy
-{
-  title: "Числовой тест — Вариант 1: Социальные показатели",
-  blocks: [
-    {
-      type: "table",
-      title: "Таблица: Причины внешней миграции населения, %",
-      headers: ["Причина", "Мужчины", "Женщины"],
-      rows: [
-        ["Трудоустройство", "52,4", "38,2"],
-        ["Получение образования", "15,6", "18,4"],
-        ["Семейные обстоятельства", "12,0", "28,5"],
-        ["Политическая нестабильность", "4,5", "4,8"],
-        ["Качество жизни / Экология", "10,5", "8,6"],
-        ["Другое", "5,0", "1,5"],
-      ],
-      questions: [
-        {
-          text: "Утверждение: «Женщин, уехавших по семейным обстоятельствам, больше, чем мужчин, уехавших ради трудоустройства»",
-          type: "tfu", answer: 2,
-          explanation: "Невозможно ответить. Мы знаем только проценты (женщины 28,5% и мужчины 52,4%), но не знаем общий объём выборки по каждой группе. Без абсолютных чисел сравнение невозможно."
-        },
-        {
-          text: "Сколько мужчин уехало ради образования, если из-за политической нестабильности уехало 900 мужчин?",
-          type: "radio",
-          options: ["1 840 человек", "3 120 человек", "4 500 человек", "6 240 человек"],
-          answer: 1,
-          explanation: "Политическая нестабильность = 4,5%. Если 4,5% = 900, то всего мужчин = 900 / 0,045 = 20 000. Образование = 15,6%. 20 000 × 0,156 = 3 120 человек."
-        },
-        {
-          text: "Во сколько раз число женщин, сменивших страну из-за семейных обстоятельств, превышает число женщин, уехавших по «другим причинам»?",
-          type: "radio",
-          options: ["в 12 раз", "в 15 раз", "в 19 раз", "в 21 раз"],
-          answer: 2,
-          explanation: "28,5 ÷ 1,5 = 19 раз."
-        },
-        {
-          text: "Сколько женщин уехало по причине «Трудоустройство», если общая выборка женщин составила 12 000 человек?",
-          type: "radio",
-          options: ["3 820 человек", "4 584 человека", "5 120 человек", "6 000 человек"],
-          answer: 1,
-          explanation: "38,2% от 12 000 = 12 000 × 0,382 = 4 584 человека."
-        },
-      ]
-    },
-    {
-      type: "stacked-bar",
-      title: "Гистограмма: Оборот ТОО «ТехноГрупп» (млн тенге)",
-      years: ["2022\n(500 млн)", "2023\n(800 млн)", "2024\n(1200 млн)"],
-      totals: [500, 800, 1200],
-      segments: [
-        { label: "Госзакупки", color: "#4f7cff", percents: [45, 40, 35] },
-        { label: "Розничные сети", color: "#f97316", percents: [25, 30, 40] },
-        { label: "Дистрибьюторы", color: "#94a3b8", percents: [20, 20, 15] },
-        { label: "Сервис", color: "#f5c842", percents: [10, 10, 10] },
-      ],
-      questions: [
-        {
-          text: "Какой совокупный оборот принёс канал «Дистрибьюторы» за 2022–2024 гг.?",
-          type: "radio",
-          options: ["350 млн", "440 млн", "500 млн", "620 млн"],
-          answer: 1,
-          explanation: "2022: 500×0,20=100 | 2023: 800×0,20=160 | 2024: 1200×0,15=180. Итого: 100+160+180=440 млн."
-        },
-        {
-          text: "Какова разница между «Госзакупками» и «Розничными сетями» в 2023 году?",
-          type: "radio",
-          options: ["40 млн", "80 млн", "120 млн", "160 млн"],
-          answer: 1,
-          explanation: "Госзакупки 2023: 800×0,40=320 млн. Розничные 2023: 800×0,30=240 млн. Разница: 320−240=80 млн."
-        },
-        {
-          text: "На сколько процентов увеличился оборот «Розничных сетей» в 2024 году по сравнению с 2022 годом?",
-          type: "radio",
-          options: ["на 180%", "на 284%", "на 320%", "на 400%"],
-          answer: 1,
-          explanation: "2022: 500×0,25=125 млн. 2024: 1200×0,40=480 млн. Изменение: (480−125)/125×100=284%."
-        },
-        {
-          text: "Какова сумма каналов «Дистрибьюторы» и «Сервис» в 2024 году?",
-          type: "radio",
-          options: ["240 млн", "300 млн", "360 млн", "420 млн"],
-          answer: 1,
-          explanation: "Дистрибьюторы 2024: 1200×0,15=180 млн. Сервис 2024: 1200×0,10=120 млн. Сумма: 180+120=300 млн."
-        },
-      ]
-    },
-    {
-      type: "pie",
-      title: "Круговая диаграмма: Источники энергии региона, 2023",
-      slices: [
-        { label: "Уголь", color: "#4f7cff", pct: 60 },
-        { label: "Газ", color: "#f97316", pct: 25 },
-        { label: "ВИЭ (Солнце/Ветер)", color: "#22c55e", pct: 12 },
-        { label: "Атомная энергия", color: "#f5c842", pct: 3 },
-      ],
-      questions: [
-        {
-          text: "Сколько ГВтч вырабатывают Газ и ВИЭ вместе, если общая генерация региона составляет 45 000 ГВтч?",
-          type: "radio",
-          options: ["12 450", "16 650", "18 200", "21 000"],
-          answer: 1,
-          explanation: "Газ + ВИЭ = 25% + 12% = 37%. 45 000 × 0,37 = 16 650 ГВтч."
-        },
-        {
-          text: "Каково соотношение долей: Уголь : Газ : ВИЭ : Атом?",
-          type: "radio",
-          options: ["12:5:3:1", "20:8,33:4:1 (или 60:25:12:3)", "15:4:2:1", "30:10:5:2"],
-          answer: 1,
-          explanation: "60:25:12:3. Делим на 3 → 20:8,33:4:1. Или оставляем 60:25:12:3."
-        },
-      ]
-    }
-  ]
-},
+        const decisionMakers = [
+            {
+                id: 'dec_president',
+                title: 'Президент РК / ҚР Президенті',
+                subtitle: 'Высший вектор и Указы / Жоғары вектор және Жарлықтар',
+                type: 'national',
+                icon: 'fa-crown text-amber-300',
+                description: 'Определяет приоритеты в Послании. Подписывает Закон о республиканском бюджете.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Жолдауда басымдықтарды айқындайды. Республикалық бюджет туралы Заңға қол қояды.'
+            },
+            {
+                id: 'dec_mne',
+                title: 'Миннацэкономики (МНЭ РК / ҚР ҰЭМ)',
+                subtitle: 'Макропрогноз и Стратегия / Макроболжам және Стратегия',
+                type: 'national',
+                icon: 'fa-chart-line text-cyan-400',
+                description: 'Планирует базовые показатели (курс, ВВП, инфляция, нефть), рассчитывает лимиты расходов.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Базалық көрсеткіштерді жоспарлайды, шығыстар лимиттерін есептейді.'
+            },
+            {
+                id: 'dec_minfin',
+                title: 'Министерство Финансов (МФ РК / ҚР ҚМ)',
+                subtitle: 'Составитель и Казначей / Бюджетті жасаушы және Қазынашы',
+                type: 'national',
+                icon: 'fa-calculator text-emerald-400',
+                description: 'Формирует проект бюджета, собирает налоги (КГД/МКК), проводит выплаты через Казначейство.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Бюджет жобасын қалыптастырады, салық жинайды, төлемдерді жүргізеді.'
+            },
+            {
+                id: 'dec_parliament',
+                title: 'Парламент РК (Мажилис & Сенат)',
+                subtitle: 'Законодатель и Утверждающий орган / Заң шығарушы орган',
+                type: 'national',
+                icon: 'fa-building-columns text-purple-400',
+                description: 'Детально проверяет каждый пункт расходов и принимает Закон о бюджете РК.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Шығыстардың әрбір тармағын тексереді және Бюджет туралы Заңды қабылдайды.'
+            },
+            {
+                id: 'dec_vap',
+                title: 'Высшая Аудиторская Палата (ВАП / ЖАП РК)',
+                subtitle: 'Высший Государственный Аудит / Жоғары Мемлекеттік Аудит',
+                type: 'national',
+                icon: 'fa-magnifying-glass-dollar text-rose-400',
+                description: 'Проверяет эффективность и законность траты каждого тенге.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Әрбір теңгенің жұмсалу тиімділігі мен заңдылығын тексереді.'
+            },
+            {
+                id: 'dec_maslikhat',
+                title: 'Местные Маслихаты / Жергілікті Мәслихаттар',
+                subtitle: 'Утверждение местных бюджетов / Жергілікті бюджеттерді бекіту',
+                type: 'regional',
+                icon: 'fa-users text-lime-400',
+                description: 'Утверждают и контролируют бюджеты областей, городов и районов.<br><br><span class="text-amber-300 font-semibold">Қазақша:</span> Облыстардың, қалалардың және аудандардың бюджеттерін бекітеді.'
+            }
+        ];
 
-// VARIANT 2 — education & market
-{
-  title: "Числовой тест — Вариант 2: Образование и рынок труда",
-  blocks: [
-    {
-      type: "table",
-      title: "Таблица: Факторы выбора будущей профессии студентами, %",
-      headers: ["Фактор", "Мужчины", "Женщины"],
-      rows: [
-        ["Высокая зарплата", "48,6", "32,4"],
-        ["Интерес к предмету", "22,1", "40,5"],
-        ["Престиж диплома", "14,3", "10,8"],
-        ["Рекомендация родителей", "9,5", "12,3"],
-        ["Другое", "5,5", "4,0"],
-      ],
-      questions: [
-        {
-          text: "Утверждение: «Мужчин, выбирающих профессию по совету родителей, меньше, чем женщин»",
-          type: "tfu", answer: 2,
-          explanation: "Невозможно ответить. Мужчины 9,5%, женщины 12,3% — но без данных об общем числе мужчин и женщин сравнивать в абсолютных цифрах нельзя."
-        },
-        {
-          text: "Сколько мужчин ценят престиж, если высокая зарплата важна для 2430 опрошенных мужчин?",
-          type: "radio",
-          options: ["715 человек", "820 человек", "940 человек", "1050 человек"],
-          answer: 0,
-          explanation: "Высокая зарплата = 48,6%. 2430 / 0,486 = 5000 (всего мужчин). Престиж = 14,3%. 5000 × 0,143 = 715 человек."
-        },
-        {
-          text: "Во сколько раз число женщин, выбравших «Интерес», превышает число тех, кто выбрал «Рекомендацию родителей»?",
-          type: "radio",
-          options: ["в 2,5 раза", "в 3,3 раза", "в 4,1 раза", "в 5,0 раз"],
-          answer: 1,
-          explanation: "40,5 ÷ 12,3 = 3,29 ≈ 3,3 раза."
-        },
-        {
-          text: "Сколько женщин ориентируются на «Престиж», если всего опрошено 8 000 женщин?",
-          type: "radio",
-          options: ["432 человека", "864 человека", "1200 человек", "1540 человек"],
-          answer: 1,
-          explanation: "10,8% от 8 000 = 8 000 × 0,108 = 864 человека."
-        },
-      ]
-    },
-    {
-      type: "stacked-bar",
-      title: "Гистограмма: Расходы на маркетинг по каналам (тыс. $)",
-      years: ["2022\n(100к)", "2023\n(150к)", "2024\n(220к)"],
-      totals: [100, 150, 220],
-      segments: [
-        { label: "Соцсети", color: "#4f7cff", percents: [30, 45, 55] },
-        { label: "Контекстная реклама", color: "#f97316", percents: [40, 30, 25] },
-        { label: "Инфлюенсеры", color: "#22c55e", percents: [20, 15, 15] },
-        { label: "Рассылки", color: "#f5c842", percents: [10, 10, 5] },
-      ],
-      questions: [
-        {
-          text: "Какой суммарный бюджет выделен на «Инфлюенсеров» за 3 года?",
-          type: "radio",
-          options: ["55к", "75,5к", "85к", "92к"],
-          answer: 1,
-          explanation: "2022: 100×0,20=20к | 2023: 150×0,15=22,5к | 2024: 220×0,15=33к. Итого: 20+22,5+33=75,5к."
-        },
-        {
-          text: "Разница между бюджетом на «Соцсети» и «Рассылки» в 2024 году?",
-          type: "radio",
-          options: ["85к", "110к", "125к", "140к"],
-          answer: 1,
-          explanation: "Соцсети 2024: 220×0,55=121к. Рассылки 2024: 220×0,05=11к. Разница: 121−11=110к."
-        },
-        {
-          text: "Процентное изменение бюджета на «Соцсети» в 2024 по сравнению с 2022?",
-          type: "radio",
-          options: ["+120%", "+303,3%", "+400%", "+510%"],
-          answer: 1,
-          explanation: "2022: 100×0,30=30к. 2024: 220×0,55=121к. Изменение: (121−30)/30×100=303,3%."
-        },
-        {
-          text: "Сумма «Контекста» и «Рассылок» в 2023 году?",
-          type: "radio",
-          options: ["45к", "60к", "75к", "90к"],
-          answer: 1,
-          explanation: "Контекст 2023: 150×0,30=45к. Рассылки 2023: 150×0,10=15к. Сумма: 45+15=60к."
-        },
-      ]
-    },
-    {
-      type: "pie",
-      title: "Круговая диаграмма: Парк автомобилей компании по типам",
-      slices: [
-        { label: "Седаны", color: "#4f7cff", pct: 55 },
-        { label: "Внедорожники", color: "#f97316", pct: 25 },
-        { label: "Грузовые", color: "#22c55e", pct: 15 },
-        { label: "Спецтехника", color: "#f5c842", pct: 5 },
-      ],
-      questions: [
-        {
-          text: "Сколько единиц техники составляют Седаны и Внедорожники, если всего в парке 1 200 машин?",
-          type: "radio",
-          options: ["840", "960", "1020", "1100"],
-          answer: 1,
-          explanation: "Седаны + Внедорожники = 55% + 25% = 80%. 1200 × 0,80 = 960 единиц."
-        },
-        {
-          text: "Соотношение типов: Седаны к Спецтехнике?",
-          type: "radio",
-          options: ["5:1", "8:1", "11:1", "15:1"],
-          answer: 2,
-          explanation: "Седаны 55%, Спецтехника 5%. 55:5 = 11:1."
-        },
-      ]
-    }
-  ]
-},
+        // --- RENDER LOGIC ---
+        let currentTab = 'architecture';
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let expandedNodes = new Set(['state_budget', 'rep_budget', 'local_budgets']);
 
-// VARIANT 3 — household finance
-{
-  title: "Числовой тест — Вариант 3: Финансы домохозяйств",
-  blocks: [
-    {
-      type: "table",
-      title: "Таблица: Структура трат молодых семей, %",
-      headers: ["Категория", "Семьи с детьми", "Семьи без детей"],
-      rows: [
-        ["Продукты питания", "35,2", "24,5"],
-        ["Аренда/Ипотека", "28,5", "32,6"],
-        ["Образование/Кружки", "15,4", "5,8"],
-        ["Развлечения", "8,1", "22,4"],
-        ["Накопления", "5,3", "10,5"],
-        ["Другое", "7,5", "4,2"],
-      ],
-      questions: [
-        {
-          text: "Утверждение: «Сумма, откладываемая в накопления семьями без детей, больше, чем семьями с детьми»",
-          type: "tfu", answer: 2,
-          explanation: "Невозможно ответить. Известны только доли (5,3% и 10,5%), но не суммарные бюджеты каждого типа семей."
-        },
-        {
-          text: "Сколько тратят на продукты семьи с детьми, если на образование они тратят 154 000 тенге в месяц?",
-          type: "radio",
-          options: ["280 000", "352 000", "420 000", "500 000"],
-          answer: 1,
-          explanation: "Образование = 15,4%. 154 000 / 0,154 = 1 000 000 (общий бюджет). Продукты = 35,2%. 1 000 000 × 0,352 = 352 000 тенге."
-        },
-        {
-          text: "Во сколько раз доля трат на развлечения у семей без детей выше, чем у семей с детьми?",
-          type: "radio",
-          options: ["в 1,5 раза", "в 2,1 раза", "в 2,76 раза", "в 3,4 раза"],
-          answer: 2,
-          explanation: "22,4 ÷ 8,1 = 2,765 ≈ 2,76 раза."
-        },
-        {
-          text: "Какова сумма трат на «Аренду» в семьях без детей, если их общий бюджет 600 000 тенге?",
-          type: "radio",
-          options: ["145 200", "195 600", "220 400", "250 000"],
-          answer: 1,
-          explanation: "32,6% от 600 000 = 600 000 × 0,326 = 195 600 тенге."
-        },
-      ]
-    },
-    {
-      type: "stacked-bar",
-      title: "Гистограмма: Выручка сети кофеен (млн тенге)",
-      years: ["2022\n(200 млн)", "2023\n(350 млн)", "2024\n(550 млн)"],
-      totals: [200, 350, 550],
-      segments: [
-        { label: "Кофе с собой", color: "#4f7cff", percents: [50, 55, 60] },
-        { label: "Выпечка", color: "#f97316", percents: [25, 25, 20] },
-        { label: "Зерновой кофе", color: "#94a3b8", percents: [15, 10, 10] },
-        { label: "Аксессуары", color: "#f5c842", percents: [10, 10, 10] },
-      ],
-      questions: [
-        {
-          text: "Совокупная выручка от «Зернового кофе» за 3 года?",
-          type: "radio",
-          options: ["85 млн", "120 млн", "145 млн", "160 млн"],
-          answer: 1,
-          explanation: "2022: 200×0,15=30 | 2023: 350×0,10=35 | 2024: 550×0,10=55. Итого: 30+35+55=120 млн."
-        },
-        {
-          text: "Разница между «Кофе с собой» и «Выпечкой» в 2024 году?",
-          type: "radio",
-          options: ["150 млн", "220 млн", "280 млн", "330 млн"],
-          answer: 1,
-          explanation: "Кофе 2024: 550×0,60=330 млн. Выпечка 2024: 550×0,20=110 млн. Разница: 330−110=220 млн."
-        },
-        {
-          text: "Процентный рост «Кофе с собой» в 2024 относительно 2022?",
-          type: "radio",
-          options: ["+120%", "+230%", "+310%", "+450%"],
-          answer: 1,
-          explanation: "2022: 200×0,50=100 млн. 2024: 550×0,60=330 млн. Рост: (330−100)/100×100=230%."
-        },
-        {
-          text: "Сумма «Выпечки» и «Аксессуаров» в 2023 году?",
-          type: "radio",
-          options: ["90 млн", "122,5 млн", "145 млн", "160 млн"],
-          answer: 1,
-          explanation: "Выпечка 2023: 350×0,25=87,5 млн. Аксессуары 2023: 350×0,10=35 млн. Сумма: 87,5+35=122,5 млн."
-        },
-      ]
-    },
-    {
-      type: "pie",
-      title: "Круговая диаграмма: Состав инвестиционного портфеля",
-      slices: [
-        { label: "Акции", color: "#4f7cff", pct: 45 },
-        { label: "Облигации", color: "#f97316", pct: 35 },
-        { label: "Недвижимость", color: "#22c55e", pct: 15 },
-        { label: "Золото", color: "#f5c842", pct: 5 },
-      ],
-      questions: [
-        {
-          text: "Какова стоимость Акций и Золота в портфеле объёмом 10 000 000 тенге?",
-          type: "radio",
-          options: ["4 500 000", "5 000 000", "5 500 000", "6 000 000"],
-          answer: 1,
-          explanation: "Акции + Золото = 45% + 5% = 50%. 10 000 000 × 0,50 = 5 000 000 тенге."
-        },
-        {
-          text: "Пропорция Акции : Облигации : Золото?",
-          type: "radio",
-          options: ["5:3:1", "9:7:1", "11:9:2", "4:3:1"],
-          answer: 1,
-          explanation: "Акции:Облигации:Золото = 45:35:5. Делим на 5 → 9:7:1."
-        },
-      ]
-    }
-  ]
-},
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            renderCurrentView();
+        });
 
-];
+        function setupEventListeners() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tab = e.currentTarget.getAttribute('data-tab');
+                    switchTab(tab);
+                });
+            });
 
-// ======================== VERBAL DATA ========================
-const VERBAL_VARIANTS = [
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-chip').forEach(c => {
+                        c.classList.remove('active-filter', 'bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/40');
+                        c.classList.add('bg-slate-800');
+                    });
+                    e.currentTarget.classList.add('active-filter', 'bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/40');
+                    activeFilter = e.currentTarget.getAttribute('data-filter');
+                    renderCurrentView();
+                });
+            });
 
-// VERBAL 0 — Official sample
-{
-  title: "Вербальный тест — Официальный образец",
-  passages: [
-    {
-      title: "Текст 1 — Мотоциклы и аварии",
-      text: "Несмотря на то, что за последние 7 лет средний пробег на одного мотоциклиста снижается, наблюдается увеличение продажи мотоциклов и, соответственно, количества аварий. Особенно это касается аварийности среди подростков и молодых людей. В прошлом году 45% всех аварий произошли с подростками до 16 лет, и ещё 20% — с молодыми людьми до 25 лет. Предварительные данные по этому году показывают некоторое улучшение, но факт остаётся фактом: количество мотоциклистов всех возрастов, ежегодно попадающих в аварии и получающих травмы, неприемлемо высоко.",
-      questions: [
-        {
-          text: "В большинстве ДТП с мотоциклами в прошлом году пострадали люди моложе 25 лет.",
-          answer: 0,
-          explanation: "ВЕРНО. 45% (подростки до 16) + 20% (до 25 лет) = 65% — это большинство всех аварий. Утверждение логически следует из текста."
-        },
-        {
-          text: "В этом году в авариях с мотоциклами пострадало меньше взрослых.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст лишь говорит о «некотором улучшении» в целом, не разделяя данные по возрасту на этот год."
-        },
-        {
-          text: "Есть тенденция к росту числа дорожных происшествий с мотоциклами в этом году.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо указывает на «некоторое улучшение» по предварительным данным этого года."
-        },
-        {
-          text: "За последние годы увеличился интерес к мотоциклам среди молодёжи.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст говорит об увеличении продаж мотоциклов, но не указывает причину — это может быть интерес любого возраста, а не только молодёжи."
-        },
-      ]
-    },
-    {
-      title: "Текст 2 — Безработица и сезонность",
-      text: "Проблема безработицы в рейтинге общественно значимых проблем занимает разные места. Всё зависит от того, в какое время года мы проводим социологический опрос населения. Достаточно знать, что около 70% занятых граждан на самом деле имеют сезонный характер работы. Прежде всего, это работники строительной индустрии и сельского хозяйства. В этих отраслях сезонность работы выражена самым ярким образом. Поэтому весенний социологический опрос обычно выводит безработицу на 1-2 места в рейтинге. Осенний срез общественного мнения опускает эту позицию на 4-5 пунктов. Потому что на тот момент строители и работники сельского хозяйства заняты на объектах и в полях.",
-      questions: [
-        {
-          text: "Проблема безработицы широко обсуждается среди населения.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст говорит о её позиции в рейтинге опросов, но не о том, обсуждают ли её граждане в разговорах."
-        },
-        {
-          text: "70% населения имеют круглогодичную занятость.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо противоречит: 70% занятых имеют именно СЕЗОННЫЙ характер работы, а не круглогодичный."
-        },
-        {
-          text: "Сферы строительства и сельского хозяйства обеспечивают население сезонной работой.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо указывает, что строительство и сельское хозяйство — отрасли с наиболее выраженной сезонностью."
-        },
-        {
-          text: "Время года не влияет на результаты социологического опроса.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо указывает: весенний опрос выводит безработицу на 1-2 места, осенний — опускает на 4-5 позиций. Время года влияет существенно."
-        },
-      ]
-    },
-    {
-      title: "Текст 3 — Рекламная кампания",
-      text: "Иностранная компания решила увеличить объём продаж в ряде регионов с помощью рекламной кампании. Подготовлены два ролика, которые будут показаны пользователям в мобильных мессенджерах и Инстаграм в течение шести недель; впоследствии этот срок может быть продлён. По ходу рекламной кампании будет проводиться анализ воздействия этих двух роликов. Печатные рекламные материалы будут выдержаны в том же стиле, что и видеоролики, а публиковать их первоначально планируется также в течение шести недель. Кампания в прессе будет ориентирована в основном на областные и районные центры.",
-      questions: [
-        {
-          text: "При разработке печатной рекламы не будет учитываться стиль видеороликов для социальных сетей.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо указывает: «Печатные рекламные материалы будут выдержаны в том же стиле, что и видеоролики»."
-        },
-        {
-          text: "Результаты рекламной кампании в прессе будут изучаться.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст говорит об анализе двух видеороликов, но ничего не упоминает об анализе кампании в прессе."
-        },
-        {
-          text: "Не исключается возможность дальнейшего показа рекламных роликов.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо говорит: «впоследствии этот срок может быть продлён»."
-        },
-        {
-          text: "Ролики и печатная реклама предназначены для отдельных регионов.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Ролики показываются в мессенджерах и Инстаграм (широко), пресса — в областных и районных центрах. Не сказано, что они предназначены для одних и тех же регионов."
-        },
-      ]
-    }
-  ]
-},
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
 
-// VERBAL 1 — Extended 50 questions (excerpts)
-{
-  title: "Вербальный тест — Вариант 2: Современные темы",
-  passages: [
-    {
-      title: "Текст 1 — Цифровизация и ИИ в госсекторе",
-      text: "Казахстан активно внедряет элементы искусственного интеллекта в работу государственных органов для оптимизации бюрократических процессов. Ожидается, что автоматизация рутинных задач позволит сократить время обработки запросов граждан на 30%. Однако внедрение таких систем требует значительных первоначальных затрат на серверное оборудование и кибербезопасность. В некоторых министерствах уже запущены пилотные чат-боты, способные отвечать на базовые вопросы без участия оператора. Тем не менее, для принятия решений в сложных юридических вопросах участие квалифицированного юриста остаётся обязательным условием.",
-      questions: [
-        {
-          text: "Все государственные органы Казахстана уже завершили внедрение систем ИИ.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст говорит «активно внедряет» — процесс продолжается. Слово «все» и «завершили» делают утверждение ложным."
-        },
-        {
-          text: "Внедрение ИИ в госсектор приведёт к снижению качества обслуживания граждан.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст говорит об оптимизации и сокращении времени обработки, но не оценивает качество обслуживания как «низкое»."
-        },
-        {
-          text: "Чат-боты в пилотных проектах могут самостоятельно решать сложные юридические споры.",
-          answer: 1,
-          explanation: "ЛОЖНО. Прямое противоречие: «для принятия решений в сложных юридических вопросах участие квалифицированного юриста остаётся обязательным»."
-        },
-        {
-          text: "Оптимизация процессов через ИИ сопряжена с финансовыми вложениями в техническую базу.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо указывает на «значительные первоначальные затраты на серверное оборудование и кибербезопасность»."
-        },
-      ]
-    },
-    {
-      title: "Текст 2 — Водные ресурсы и сельское хозяйство",
-      text: "Проблема дефицита поливной воды в южных регионах Казахстана требует перехода на влагосберегающие технологии, такие как капельное орошение. Сейчас лишь 15% фермерских хозяйств используют такие методы, в то время как остальные полагаются на традиционный арычный полив. Государство субсидирует до 50% затрат на закупку оборудования для капельного орошения, однако высокая стоимость импортных комплектующих остаётся барьером для мелких предпринимателей. Эксперты полагают, что без системной модернизации ирригационных сетей потери воды при транспортировке могут составить до 40%.",
-      questions: [
-        {
-          text: "Более половины фермеров Казахстана уже перешли на капельное орошение.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо говорит: «лишь 15% фермерских хозяйств используют такие методы»."
-        },
-        {
-          text: "Субсидии полностью покрывают расходы фермеров на покупку оборудования.",
-          answer: 1,
-          explanation: "ЛОЖНО. Субсидии покрывают «до 50%», а не «полностью» (100%)."
-        },
-        {
-          text: "Традиционные методы полива менее эффективны с точки зрения расхода воды, чем современные.",
-          answer: 0,
-          explanation: "ВЕРНО. Переход на капельное орошение требуется из-за «дефицита» и возможных «потерь воды до 40%», что логически означает большую эффективность современных методов."
-        },
-        {
-          text: "Мелкие предприниматели часто не могут позволить себе современные системы орошения из-за их цены.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо говорит: «высокая стоимость импортных комплектующих остаётся барьером для мелких предпринимателей»."
-        },
-      ]
-    },
-    {
-      title: "Текст 3 — Финтех-сектор",
-      text: "Казахстанский финтех-сектор является одним из самых развитых в СНГ. Высокий уровень проникновения смартфонов способствовал быстрому росту мобильного банкинга и бесконтактных платежей. В прошлом году объём безналичных транзакций в стране вырос в два раза, достигнув рекордных значений. Тем не менее, в сельской местности уровень финансовой грамотности и доступ к стабильному интернету остаются ниже, чем в городах. Это создаёт определённый цифровой разрыв, который Нацбанк планирует устранить через внедрение «цифрового тенге».",
-      questions: [
-        {
-          text: "В городах Казахстана интернет стабильнее, чем в сельских районах.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо говорит: в сельской местности «доступ к стабильному интернету остаётся ниже, чем в городах»."
-        },
-        {
-          text: "Внедрение «цифрового тенге» уже полностью устранило цифровой разрыв между городом и селом.",
-          answer: 1,
-          explanation: "ЛОЖНО. Нацбанк только «планирует» устранить разрыв — это будущее действие, а не уже завершённое."
-        },
-        {
-          text: "Объём наличных платежей в Казахстане в прошлом году сократился в два раза.",
-          answer: 2,
-          explanation: "НЕИЗВЕСТНО. Текст говорит о росте безналичных транзакций в два раза, но нет точных данных о том, насколько именно сократились наличные."
-        },
-      ]
-    }
-  ]
-},
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                if (searchQuery.length > 0) {
+                    clearSearchBtn.classList.remove('hidden');
+                    expandAllNodes(budgetData);
+                } else {
+                    clearSearchBtn.classList.add('hidden');
+                }
+                renderCurrentView();
+            });
 
-// VERBAL 2 — more themes
-{
-  title: "Вербальный тест — Вариант 3: Экономика и общество",
-  passages: [
-    {
-      title: "Текст 1 — Корпоративное обучение и LMS",
-      text: "Современные корпорации в Казахстане всё чаще отказываются от очных тренингов в пользу систем дистанционного обучения (LMS). Это позволяет сотрудникам проходить курсы в удобное время без отрыва от производства. Исследования HR-департаментов показывают, что микрообучение (короткие модули по 5–10 минут) усваивается на 20% лучше, чем длительные лекции. Несмотря на эффективность, LMS-платформы не всегда могут заменить практические занятия, требующие физического взаимодействия с оборудованием. В некоторых компаниях внедрена гибридная модель, сочетающая онлайн-теорию и очную практику.",
-      questions: [
-        {
-          text: "Микрообучение является более эффективным форматом, чем длинные лекции.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо говорит: «усваивается на 20% лучше, чем длительные лекции»."
-        },
-        {
-          text: "Все крупные компании Казахстана полностью перешли на LMS-платформы.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст говорит «всё чаще отказываются» — процесс продолжается, а не завершён. «Все» и «полностью» — ложные обобщения."
-        },
-        {
-          text: "Дистанционное обучение позволяет сотрудникам учиться, не прекращая основную работу.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо указывает: «без отрыва от производства»."
-        },
-        {
-          text: "LMS-системы идеально подходят для обучения работе со сложным физическим оборудованием.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо говорит: «LMS-платформы не всегда могут заменить практические занятия, требующие физического взаимодействия с оборудованием»."
-        },
-      ]
-    },
-    {
-      title: "Текст 2 — Средний коридор и логистика",
-      text: "Транскаспийский международный транспортный маршрут (ТМТМ), также известный как «Средний коридор», становится ключевой артерией между Китаем и Европой в обход традиционных северных путей. Казахстан инвестирует в расширение портов Актау и Курык, а также в строительство вторых путей на железной дороге «Достык – Мойынты». Ожидается, что пропускная способность маршрута вырастет до 10 млн тонн грузов к 2025 году. Однако для полной реализации потенциала необходимо упростить таможенные процедуры между странами-участницами и обновить контейнерный парк.",
-      questions: [
-        {
-          text: "«Средний коридор» проходит по территории Китая, Казахстана и стран Европы.",
-          answer: 0,
-          explanation: "ВЕРНО. Маршрут «между Китаем и Европой», Казахстан инвестирует в его инфраструктуру — значит, он проходит через эти территории."
-        },
-        {
-          text: "Пропускная способность портов Казахстана уже составляет 10 млн тонн в год.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст говорит: «ожидается, что... вырастет до 10 млн тонн к 2025 году» — это прогноз, а не текущий факт."
-        },
-        {
-          text: "Упрощение таможни рассматривается как необходимый шаг для развития ТМТМ.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо указывает: «для полной реализации потенциала необходимо упростить таможенные процедуры»."
-        },
-        {
-          text: "Весь груз из Китая в Европу теперь идёт только через Средний коридор.",
-          answer: 1,
-          explanation: "ЛОЖНО. Маршрут описан как альтернативный («в обход северных путей»), но нигде не сказано, что он единственный."
-        },
-      ]
-    },
-    {
-      title: "Текст 3 — Рынок труда и Skill Sharing",
-      text: "Концепция «Skill Sharing» (обмен навыками) набирает популярность в казахстанских ИТ-компаниях. Опытные разработчики уделяют часть рабочего времени наставничеству молодых специалистов. Это помогает сократить период адаптации новых сотрудников и повышает общую лояльность коллектива. Внедрение программ менторства требует изменения корпоративной культуры, так как не все опытные сотрудники готовы делиться знаниями без дополнительной мотивации. В компаниях, где наставничество оплачивается отдельно, эффективность программ на 40% выше.",
-      questions: [
-        {
-          text: "Менторство способствует более быстрому вхождению новых сотрудников в работу.",
-          answer: 0,
-          explanation: "ВЕРНО. Текст прямо говорит: «помогает сократить период адаптации новых сотрудников»."
-        },
-        {
-          text: "Все опытные разработчики стремятся участвовать в программах обмена навыками бесплатно.",
-          answer: 1,
-          explanation: "ЛОЖНО. Текст прямо говорит: «не все опытные сотрудники готовы делиться знаниями без дополнительной мотивации»."
-        },
-        {
-          text: "Финансовая мотивация наставников положительно сказывается на результатах обучения.",
-          answer: 0,
-          explanation: "ВЕРНО. «В компаниях, где наставничество оплачивается отдельно, эффективность программ на 40% выше»."
-        },
-      ]
-    }
-  ]
-},
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                renderCurrentView();
+            });
 
-];
+            document.getElementById('expandAllBtn').addEventListener('click', () => {
+                expandAllNodes(budgetData);
+                renderCurrentView();
+            });
 
-// ======================== STATE ========================
-let currentMode = 'numeric';
-let currentVariant = 0;
-let currentType = '';
-let allQuestions = [];
-let answers = [];
-let score = 0;
+            document.getElementById('collapseAllBtn').addEventListener('click', () => {
+                expandedNodes.clear();
+                expandedNodes.add('state_budget');
+                renderCurrentView();
+            });
 
-function goHome() {
-  showScreen('home');
-}
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target.id === 'detailModal') closeModal();
+            });
+        }
 
-function showSelector(mode) {
-  currentMode = mode;
-  const sel = document.getElementById('selector');
-  const title = document.getElementById('sel-title');
-  const sub = document.getElementById('sel-sub');
-  const grid = document.getElementById('variants-grid');
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabName) {
+                    btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-emerald-500 text-slate-950 font-bold shadow';
+                } else {
+                    btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all';
+                }
+            });
 
-  if (mode === 'numeric') {
-    title.textContent = 'Числовой тест — выбери вариант';
-    sub.textContent = 'Таблицы, гистограммы, круговые диаграммы';
-    const variants = NUMERIC_VARIANTS;
-    grid.innerHTML = variants.map((v, i) =>
-      `<button class="variant-btn" onclick="startQuiz('numeric',${i})">${v.title}</button>`
-    ).join('');
-  } else {
-    title.textContent = 'Вербальный тест — выбери вариант';
-    sub.textContent = 'Верно / Ложно / Неизвестно';
-    const variants = VERBAL_VARIANTS;
-    grid.innerHTML = variants.map((v, i) =>
-      `<button class="variant-btn" onclick="startQuiz('verbal',${i})">${v.title}</button>`
-    ).join('');
-  }
-  showScreen('selector');
-}
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
 
-function goSelector() {
-  showSelector(currentMode);
-}
+            renderCurrentView();
+        }
 
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
+        function renderCurrentView() {
+            if (currentTab === 'architecture') renderArchitectureView();
+            else if (currentTab === 'revenues') renderRevenuesView();
+            else if (currentTab === 'spending') renderSpendingView();
+            else if (currentTab === 'cycle') renderCycleView();
+            else if (currentTab === 'decision') renderDecisionView();
+        }
 
-// ======================== QUIZ ENGINE ========================
-function startQuiz(type, variantIdx) {
-  currentType = type;
-  currentVariant = variantIdx;
-  answers = [];
-  score = 0;
+        function expandAllNodes(node) {
+            expandedNodes.add(node.id);
+            if (node.children) {
+                node.children.forEach(expandAllNodes);
+            }
+        }
 
-  if (type === 'numeric') {
-    renderNumericQuiz(variantIdx);
-  } else {
-    renderVerbalQuiz(variantIdx);
-  }
-  showScreen('quiz');
-}
+        function matchesFilter(node) {
+            if (activeFilter === 'all') return true;
+            if (node.type === activeFilter) return true;
+            if (node.children) {
+                return node.children.some(matchesFilter);
+            }
+            return false;
+        }
 
-function renderNumericQuiz(idx) {
-  const variant = NUMERIC_VARIANTS[idx];
-  document.getElementById('quiz-title').textContent = variant.title;
+        function matchesSearchText(text) {
+            if (!searchQuery) return false;
+            return text.toLowerCase().includes(searchQuery);
+        }
 
-  // Collect all questions
-  allQuestions = [];
-  variant.blocks.forEach(block => {
-    block.questions.forEach(q => allQuestions.push({ ...q, blockType: block.type }));
-  });
-  answers = new Array(allQuestions.length).fill(null);
+        function renderArchitectureView() {
+            const container = document.getElementById('architectureContainer');
+            container.innerHTML = renderTreeNodeHTML(budgetData, 0);
+        }
 
-  updateProgress();
-  renderNumericNav();
+        function renderTreeNodeHTML(node, depth = 0) {
+            if (!matchesFilter(node) && activeFilter !== 'all') return '';
 
-  const body = document.getElementById('quiz-body');
-  body.innerHTML = '';
+            const isExpanded = expandedNodes.has(node.id);
+            const hasChildren = node.children && node.children.length > 0;
+            const isMatched = matchesSearchText([node.title, node.subtitle, node.description, ...(node.keyServices || [])].join(' '));
 
-  variant.blocks.forEach((block, bi) => {
-    const panel = document.createElement('div');
-    panel.className = 'data-panel';
-    panel.innerHTML = `<h3>${block.title}</h3>`;
+            let borderColor = 'border-slate-700';
+            let badgeBg = 'bg-slate-800 text-slate-300';
 
-    if (block.type === 'table') {
-      panel.innerHTML += renderTable(block);
-    } else if (block.type === 'stacked-bar') {
-      panel.innerHTML += renderStackedBar(block);
-    } else if (block.type === 'pie') {
-      panel.innerHTML += renderPie(block);
-    }
-    body.appendChild(panel);
+            if (node.type === 'national') {
+                borderColor = 'border-amber-500/40';
+                badgeBg = 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else if (node.type === 'regional') {
+                borderColor = 'border-cyan-500/40';
+                badgeBg = 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+            } else if (node.type === 'local') {
+                borderColor = 'border-lime-500/40';
+                badgeBg = 'bg-lime-500/20 text-lime-300 border border-lime-500/30';
+            }
 
-    // Q offset for this block
-    let qOffset = 0;
-    for (let b2 = 0; b2 < bi; b2++) qOffset += variant.blocks[b2].questions.length;
+            const matchedClass = isMatched ? 'search-matched ring-2 ring-amber-400' : '';
 
-    block.questions.forEach((q, qi) => {
-      const globalIdx = qOffset + qi;
-      const qDiv = document.createElement('div');
-      qDiv.className = 'q-block';
-      qDiv.id = `q-block-${globalIdx}`;
-      qDiv.innerHTML = `
-        <div class="q-num">Вопрос ${globalIdx + 1} из ${allQuestions.length}</div>
-        <div class="q-text">${q.text}</div>
-        ${q.type === 'tfu' ? renderTFUOptions(q, globalIdx) : renderRadioOptions(q, globalIdx)}
-        <div class="explanation" id="exp-${globalIdx}">${q.explanation}</div>
-      `;
-      body.appendChild(qDiv);
-    });
-  });
-}
+            return `
+                <div class="tree-node ${depth > 0 ? 'ml-4 sm:ml-8 tree-line mt-3' : ''}" data-id="${node.id}">
+                    <div class="node-card bg-slate-900 border ${borderColor} rounded-xl p-3 sm:p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg ${matchedClass}">
+                        <div class="flex items-start gap-3 flex-1" onclick="openModalDetails('${node.id}', 'tree')">
+                            <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-lg shrink-0 mt-0.5">
+                                <i class="fa-solid ${node.icon || 'fa-coins'}"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm font-bold text-white hover:text-emerald-400 transition-colors">${node.title}</h3>
+                                    ${node.badge ? `<span class="text-[10px] px-2 py-0.5 rounded font-semibold ${badgeBg}">${node.badge}</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">${node.subtitle || ''}</p>
+                            </div>
+                        </div>
 
-function renderVerbalQuiz(idx) {
-  const variant = VERBAL_VARIANTS[idx];
-  document.getElementById('quiz-title').textContent = variant.title;
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button onclick="openModalDetails('${node.id}', 'tree')" class="px-2.5 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                                <i class="fa-solid fa-circle-info mr-1"></i> Описание / Сипаттама
+                            </button>
+                            ${hasChildren ? `
+                                <button onclick="toggleNodeExpand('${node.id}', event)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition">
+                                    <i class="fa-solid ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'}"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
 
-  allQuestions = [];
-  variant.passages.forEach(p => p.questions.forEach(q => allQuestions.push(q)));
-  answers = new Array(allQuestions.length).fill(null);
+                    ${hasChildren && isExpanded ? `
+                        <div class="children-container space-y-1">
+                            ${node.children.map(child => renderTreeNodeHTML(child, depth + 1)).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
 
-  updateProgress();
-  renderNumericNav();
+        function toggleNodeExpand(nodeId, event) {
+            event.stopPropagation();
+            if (expandedNodes.has(nodeId)) {
+                expandedNodes.delete(nodeId);
+            } else {
+                expandedNodes.add(nodeId);
+            }
+            renderArchitectureView();
+        }
 
-  const body = document.getElementById('quiz-body');
-  body.innerHTML = '';
+        function renderRevenuesView() {
+            const grid = document.getElementById('revenuesGrid');
+            grid.innerHTML = revenuesList.map(item => {
+                const isMatched = matchesSearchText([item.title, item.subtitle, item.description, item.split].join(' '));
+                return `
+                    <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-4 flex flex-col justify-between shadow-lg transition-all node-card ${isMatched ? 'search-matched' : ''}">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
+                                    <i class="fa-solid ${item.icon}"></i>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">${item.badge}</span>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mb-1">${item.title}</h3>
+                            <p class="text-xs text-amber-300 font-medium mb-2">${item.subtitle}</p>
+                            <p class="text-xs text-slate-400 leading-relaxed mb-3">${item.description}</p>
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block mb-1"><i class="fa-solid fa-right-left mr-1"></i> Распределение / Бөлінісі:</span>
+                                <span class="text-xs text-slate-200 font-semibold">${item.split}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-  let qOffset = 0;
-  variant.passages.forEach((passage) => {
-    const layout = document.createElement('div');
-    layout.className = 'verbal-layout';
+        function renderSpendingView() {
+            const grid = document.getElementById('spendingGrid');
+            grid.innerHTML = spendingList.map(item => {
+                const isMatched = matchesSearchText([item.title, item.subtitle, item.description, item.examples].join(' '));
+                return `
+                    <div class="bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-xl p-4 flex flex-col justify-between shadow-lg transition-all node-card ${isMatched ? 'search-matched' : ''}">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-lg">
+                                    <i class="fa-solid ${item.icon}"></i>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">${item.badge}</span>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mb-1">${item.title}</h3>
+                            <p class="text-xs text-blue-300 font-medium mb-2">${item.subtitle}</p>
+                            <p class="text-xs text-slate-400 leading-relaxed mb-3">${item.description}</p>
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                                <span class="text-[10px] uppercase text-slate-500 font-bold block mb-1">Примеры / Процесс / Мысалдар:</span>
+                                <span class="text-xs text-slate-300">${item.examples}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-    // Left: text
-    const textPanel = document.createElement('div');
-    textPanel.className = 'verbal-text-panel';
-    textPanel.innerHTML = `<h3>${passage.title}</h3><div class="verbal-passage">${passage.text}</div>`;
+        function renderCycleView() {
+            const container = document.getElementById('cycleTimeline');
+            container.innerHTML = budgetCycleSteps.map(step => {
+                const isMatched = matchesSearchText([step.title, step.timeframe, step.actor, step.description, step.deadline].join(' '));
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center gap-4 ${isMatched ? 'search-matched' : ''}">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center font-black text-xl shrink-0">
+                            ${step.step}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <h3 class="text-base font-bold text-white">${step.title}</h3>
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30 font-semibold"><i class="fa-regular fa-clock mr-1"></i>${step.timeframe}</span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold"><i class="fa-solid fa-calendar-check mr-1"></i>Дедлайн / Мерзімі: ${step.deadline}</span>
+                            </div>
+                            <p class="text-xs text-emerald-400 font-semibold mb-2"><i class="fa-solid fa-user-gear mr-1"></i>Ответственные / Жауаптылар: ${step.actor}</p>
+                            <p class="text-xs text-slate-300 leading-relaxed">${step.description}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-    // Right: questions
-    const qPanel = document.createElement('div');
-    qPanel.className = 'verbal-questions';
+        function renderDecisionView() {
+            const grid = document.getElementById('decisionGrid');
+            grid.innerHTML = decisionMakers.map(item => {
+                const isMatched = matchesSearchText([item.title, item.subtitle, item.description].join(' '));
+                return `
+                    <div class="bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-xl p-4 flex flex-col justify-between shadow-lg transition-all node-card ${isMatched ? 'search-matched' : ''}">
+                        <div>
+                            <div class="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-lg mb-3">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mb-1">${item.title}</h3>
+                            <p class="text-xs text-purple-300 font-medium mb-2">${item.subtitle}</p>
+                            <p class="text-xs text-slate-400 leading-relaxed">${item.description}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-    passage.questions.forEach((q, qi) => {
-      const globalIdx = qOffset + qi;
-      const qDiv = document.createElement('div');
-      qDiv.className = 'q-block';
-      qDiv.id = `q-block-${globalIdx}`;
-      qDiv.innerHTML = `
-        <div class="q-num">Вопрос ${globalIdx + 1} из ${allQuestions.length}</div>
-        <div class="q-text">${q.text}</div>
-        ${renderTFUOptions(q, globalIdx)}
-        <div class="explanation" id="exp-${globalIdx}">${q.explanation}</div>
-      `;
-      qPanel.appendChild(qDiv);
-    });
+        function findNodeInTree(id, current = budgetData) {
+            if (current.id === id) return current;
+            if (current.children) {
+                for (const child of current.children) {
+                    const found = findNodeInTree(id, child);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
 
-    layout.appendChild(textPanel);
-    layout.appendChild(qPanel);
-    body.appendChild(layout);
-    qOffset += passage.questions.length;
-  });
-}
+        function openModalDetails(id, source) {
+            const node = findNodeInTree(id);
+            if (!node) return;
 
-function renderTable(block) {
-  let html = '<div class="chart-wrap"><table class="data-table"><thead><tr>';
-  block.headers.forEach(h => html += `<th>${h}</th>`);
-  html += '</tr></thead><tbody>';
-  block.rows.forEach(row => {
-    html += '<tr>';
-    row.forEach((cell, ci) => html += `<td>${cell}${ci > 0 ? '%' : ''}</td>`);
-    html += '</tr>';
-  });
-  html += '</tbody></table></div>';
-  return html;
-}
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-2xl flex items-center justify-center shrink-0">
+                        <i class="fa-solid ${node.icon || 'fa-coins'}"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">${node.title}</h2>
+                        <p class="text-xs text-emerald-400 font-medium">${node.subtitle || ''}</p>
+                    </div>
+                </div>
 
-function renderStackedBar(block) {
-  const colors = block.segments.map(s => s.color);
-  let html = '<div>';
-  block.years.forEach((year, yi) => {
-    const label = year.replace('\n', ' ');
-    html += `<div class="stacked-bar-row">
-      <div class="stacked-bar-year">${label}</div>
-      <div class="stacked-bar">`;
-    block.segments.forEach((seg, si) => {
-      const pct = seg.percents[yi];
-      html += `<div class="sb-seg" style="width:${pct}%;background:${seg.color}" title="${seg.label}: ${pct}%">${pct}%</div>`;
-    });
-    html += '</div></div>';
-  });
-  html += '<div class="chart-legend">';
-  block.segments.forEach(seg => {
-    html += `<div class="legend-item"><div class="legend-dot" style="background:${seg.color}"></div>${seg.label}</div>`;
-  });
-  html += '</div></div>';
-  return html;
-}
+                ${node.description ? `
+                    <div>
+                        <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-1">Законодательное назначение / Заңнамалық мақсаты</h4>
+                        <p class="text-sm text-slate-200 leading-relaxed bg-slate-950 p-3 rounded-xl border border-slate-800">${node.description}</p>
+                    </div>
+                ` : ''}
 
-function renderPie(block) {
-  const size = 180;
-  const cx = size / 2, cy = size / 2, r = 70;
-  let startAngle = -Math.PI / 2;
-  let paths = '';
-  block.slices.forEach(slice => {
-    const angle = (slice.pct / 100) * 2 * Math.PI;
-    const x1 = cx + r * Math.cos(startAngle);
-    const y1 = cy + r * Math.sin(startAngle);
-    const x2 = cx + r * Math.cos(startAngle + angle);
-    const y2 = cy + r * Math.sin(startAngle + angle);
-    const large = angle > Math.PI ? 1 : 0;
-    // label pos
-    const midAngle = startAngle + angle / 2;
-    const lx = cx + (r * 0.65) * Math.cos(midAngle);
-    const ly = cy + (r * 0.65) * Math.sin(midAngle);
-    paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${slice.color}" opacity="0.9"/>`;
-    paths += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="12" font-weight="600">${slice.pct}%</text>`;
-    startAngle += angle;
-  });
-  let legend = '<div class="pie-legend">';
-  block.slices.forEach(s => {
-    legend += `<div class="pie-legend-item"><div class="pie-swatch" style="background:${s.color}"></div>${s.label} (${s.pct}%)</div>`;
-  });
-  legend += '</div>';
-  return `<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}</svg>
-    ${legend}
-  </div>`;
-}
+                ${node.keyServices && node.keyServices.length > 0 ? `
+                    <div>
+                        <h4 class="text-xs uppercase tracking-wider font-semibold text-amber-400 mb-2"><i class="fa-solid fa-list-check mr-1"></i> Элементы и правила / Құрамдас элементтері</h4>
+                        <ul class="space-y-1.5">
+                            ${node.keyServices.map(serv => `
+                                <li class="text-xs text-slate-200 bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-check text-emerald-400 text-[10px]"></i>
+                                    ${serv}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            `;
 
-function renderTFUOptions(q, idx) {
-  const labels = ['Верно', 'Ложно', 'Неизвестно'];
-  const colors = ['#22c55e', '#ef4444', '#f5c842'];
-  return `<div class="tfu-options">` +
-    labels.map((l, i) =>
-      `<button class="tfu-btn" id="tfu-${idx}-${i}" onclick="answerTFU(${idx},${i})">${l}</button>`
-    ).join('') +
-    '</div>';
-}
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
 
-function renderRadioOptions(q, idx) {
-  return `<div class="options">` +
-    q.options.map((opt, i) =>
-      `<button class="option-btn" id="opt-${idx}-${i}" onclick="answerRadio(${idx},${i})">
-        <div class="opt-mark"></div><span>${opt}</span>
-      </button>`
-    ).join('') +
-    '</div>';
-}
-
-function answerTFU(qIdx, chosen) {
-  if (answers[qIdx] !== null) return;
-  answers[qIdx] = chosen;
-  const q = allQuestions[qIdx];
-  const correct = q.answer;
-  const labels = ['Верно', 'Ложно', 'Неизвестно'];
-  [0,1,2].forEach(i => {
-    const btn = document.getElementById(`tfu-${qIdx}-${i}`);
-    if (!btn) return;
-    btn.disabled = true;
-    if (i === correct) btn.classList.add('correct');
-    else if (i === chosen && chosen !== correct) btn.classList.add('wrong');
-  });
-  if (chosen === correct) score++;
-  document.getElementById(`exp-${qIdx}`).classList.add('show');
-  updateProgress();
-  updateDot(qIdx, chosen === correct);
-  checkFinished();
-}
-
-function answerRadio(qIdx, chosen) {
-  if (answers[qIdx] !== null) return;
-  answers[qIdx] = chosen;
-  const q = allQuestions[qIdx];
-  const correct = q.answer;
-  const opts = document.querySelectorAll(`[id^="opt-${qIdx}-"]`);
-  opts.forEach((btn, i) => {
-    btn.disabled = true;
-    if (i === correct) { btn.classList.add('correct'); btn.querySelector('.opt-mark').textContent = '✓'; }
-    else if (i === chosen && chosen !== correct) { btn.classList.add('wrong'); btn.querySelector('.opt-mark').textContent = '✗'; }
-  });
-  if (chosen === correct) score++;
-  document.getElementById(`exp-${qIdx}`).classList.add('show');
-  updateProgress();
-  updateDot(qIdx, chosen === correct);
-  checkFinished();
-}
-
-function updateProgress() {
-  const answered = answers.filter(a => a !== null).length;
-  const total = allQuestions.length;
-  document.getElementById('progress-fill').style.width = (answered / total * 100) + '%';
-  document.getElementById('score-badge').textContent = `${score} / ${answered}`;
-}
-
-function renderNumericNav() {
-  const nav = document.getElementById('q-nav');
-  nav.innerHTML = allQuestions.map((_, i) =>
-    `<div class="q-dot" id="dot-${i}" onclick="scrollToQ(${i})">${i+1}</div>`
-  ).join('');
-}
-
-function updateDot(idx, correct) {
-  const dot = document.getElementById(`dot-${idx}`);
-  if (!dot) return;
-  dot.classList.remove('answered');
-  dot.classList.add(correct ? 'correct' : 'wrong');
-}
-
-function scrollToQ(idx) {
-  const el = document.getElementById(`q-block-${idx}`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function checkFinished() {
-  const answered = answers.filter(a => a !== null).length;
-  if (answered === allQuestions.length) {
-    setTimeout(showResults, 800);
-  }
-}
-
-function showResults() {
-  const total = allQuestions.length;
-  const pct = Math.round(score / total * 100);
-  document.getElementById('res-score').textContent = `${pct}%`;
-  document.getElementById('res-label').textContent = `${score} из ${total} правильных ответов`;
-  document.getElementById('res-correct').textContent = score;
-  document.getElementById('res-wrong').textContent = total - score;
-
-  // Ring
-  const circ = 2 * Math.PI * 68;
-  const fill = document.getElementById('ring-fill');
-  fill.style.strokeDasharray = circ;
-  fill.style.strokeDashoffset = circ;
-  fill.style.stroke = pct >= 70 ? 'url(#rg)' : pct >= 50 ? '#f5c842' : '#ef4444';
-  setTimeout(() => {
-    fill.style.strokeDashoffset = circ * (1 - pct / 100);
-  }, 100);
-
-  showScreen('results');
-}
-
-function restartQuiz() {
-  startQuiz(currentType, currentVariant);
-}
-</script>
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+    </script>
 </body>
 </html>
